@@ -328,6 +328,24 @@ Resolver estoque, frete e total de um pedido em etapas, com parada segura.
 
 **Fluxo:** pedido → planner → executor ⇄ replanner → resposta (ou parada pelo limite).
 
+### [Aula 23-11 (LangGraph) — Multiagentes: supervisor e subgrafos](./Arquiteturas%20Multiagentes%20com%20LangGraph/aula%2023-11/)
+
+#### [A secretária com um pesquisador e um redator](./Arquiteturas%20Multiagentes%20com%20LangGraph/aula%2023-11/Desafio%201%20-%20A%20secretaria%20com%20um%20pesquisador%20e%20um%20redator/)
+
+Responder o que foi combinado sobre um projeto com um resumo que cite as mensagens.
+
+- **Supervisor:** `SupervisorDecision` com `Literal` e `rationale` escolhe
+  pesquisador, redator ou `FINISH`; as decisões ficam registradas no estado.
+- **Acoplamento direto:** o pesquisador é um ReAct com `buscar_mensagens` que
+  compartilha `messages`; o prompt o proíbe de redigir.
+- **Acoplamento por wrapper:** o redator tem estado privado (pedido, rascunho,
+  cita_fonte); a validação em Python exige um ID existente, e o pai recebe uma
+  única mensagem.
+- **Auditoria:** `get_graph(xray=True)` abre os dois subgrafos; testes isolados
+  do pesquisador, da validação e do wrapper.
+
+**Fluxo:** pergunta → supervisor → pesquisador → supervisor → redator (validado) → supervisor → FINISH.
+
 ## Conceitos para revisar
 
 | Conceito | Significado neste repositório | Onde começar |
@@ -352,6 +370,7 @@ Resolver estoque, frete e total de um pedido em etapas, com parada segura.
 | Router com arestas condicionais | Classificação com `Literal` escolhe um nó por `add_conditional_edges`; cada rota consulta só a própria base e converge para a resposta. | Secretária, aula 16-11 (LangGraph). |
 | ReAct e First Model | Laço model ⇄ tools decidido pela LLM; um nó Python pode fixar a primeira ferramenta sem chamar o modelo, economizando uma chamada. | Balcão, aula 18-11 (LangGraph). |
 | Plan-and-Execute | Planner gera etapas, executor ReAct resolve uma por vez e replanner decide continuar ou concluir; o estado limita as rodadas. | Orçamento, aula 18-11 (LangGraph). |
+| Supervisor e acoplamento de subgrafos | O supervisor delega por saída estruturada; o subgrafo direto compartilha `messages`, e o wrapper isola um estado privado e devolve só o resultado. | Secretária, aula 23-11 (LangGraph). |
 
 ## Observações
 
