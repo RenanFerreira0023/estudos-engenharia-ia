@@ -380,6 +380,19 @@ outro agente.
 
 **Fluxo:** pedido → agenda (input-required) → horário → agenda → cadastro (lateral) → proposta ou failed.
 
+#### [Registrar um pagamento só com aprovação](./Arquiteturas%20Multiagentes%20com%20LangGraph/aula%2025-11/Desafio%202%20-%20Registrar%20um%20pagamento%20so%20com%20aprovacao/)
+
+Registrar um pagamento citado no grupo, exigindo aprovação humana acima de R$ 1.000.
+
+- **Verificação:** nó Python confere a mensagem e a parcela em aberto antes de
+  qualquer aprovação.
+- **`interrupt()` condicional:** só pausa quando `valor > 1000`, com payload de
+  mensagem, projeto e valor; abaixo disso, `auto_approved`.
+- **Retomada:** `Command(resume="approved")` grava, `"rejected"` não grava;
+  `get_state` mostra `next=('aprovar',)` e o estado preservado na pausa.
+
+**Fluxo:** mensagem → verificar → aprovar (pausa se > R$ 1.000) → registrar.
+
 ## Conceitos para revisar
 
 | Conceito | Significado neste repositório | Onde começar |
@@ -407,6 +420,7 @@ outro agente.
 | Supervisor e acoplamento de subgrafos | O supervisor delega por saída estruturada; o subgrafo direto compartilha `messages`, e o wrapper isola um estado privado e devolve só o resultado. | Secretária, aula 23-11 (LangGraph). |
 | Fan-out/fan-in e arbitragem | Nós paralelos escrevem envelopes numa lista com reducer; um detector mede o conflito, e `Command` leva ao árbitro ou ao escalonamento humano. | Saldo do Alfa, aula 23-11 (LangGraph). |
 | Protocolo A2A | Agentes publicam cards com skills e tags; tarefas têm ciclo de vida auditável, pedem clarificação com `input-required` e podem chamar outro agente direto. | Agenda e cadastro, aula 25-11 (LangGraph). |
+| Human-in-the-loop | `interrupt()` dentro do nó pausa só quando a regra pede; o checkpointer guarda o estado, e `Command(resume=...)` entrega a decisão humana. | Pagamento com aprovação, aula 25-11 (LangGraph). |
 
 ## Observações
 
