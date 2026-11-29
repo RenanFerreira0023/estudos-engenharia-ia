@@ -362,6 +362,24 @@ decidir, com regra clara, quando há conflito e quando escalar.
 
 **Fluxo:** pergunta → 3 especialistas em paralelo → detector → (árbitro → humano?) → resposta.
 
+### [Aula 25-11 (LangGraph) — Avaliação e comunicação multiagente (A2A)](./Arquiteturas%20Multiagentes%20com%20LangGraph/aula%2025-11/)
+
+#### [A agenda pede ajuda ao cadastro por A2A](./Arquiteturas%20Multiagentes%20com%20LangGraph/aula%2025-11/Desafio%201%20-%20A%20agenda%20pede%20ajuda%20ao%20cadastro%20por%20A2A/)
+
+Propor uma visita a um cliente quando falta o horário e o endereço está com
+outro agente.
+
+- **Contratos:** `AgentCard`/`AgentSkill` publicam a agenda (`propose_visit`) e o
+  cadastro (`find_client`); `A2ATask.transition` registra cada mudança de estado.
+- **Clarificação multiturno:** sem horário, a agenda devolve `input-required`
+  com uma pergunta; a Secretária responde “14h” e reenvia a mesma tarefa.
+- **Comunicação lateral:** a agenda descobre o cadastro por `discover_by_tag`
+  e envia a tarefa direto a ele.
+- **Falha honesta:** cliente inexistente termina em `failed` nas duas tarefas,
+  sem endereço inventado.
+
+**Fluxo:** pedido → agenda (input-required) → horário → agenda → cadastro (lateral) → proposta ou failed.
+
 ## Conceitos para revisar
 
 | Conceito | Significado neste repositório | Onde começar |
@@ -388,6 +406,7 @@ decidir, com regra clara, quando há conflito e quando escalar.
 | Plan-and-Execute | Planner gera etapas, executor ReAct resolve uma por vez e replanner decide continuar ou concluir; o estado limita as rodadas. | Orçamento, aula 18-11 (LangGraph). |
 | Supervisor e acoplamento de subgrafos | O supervisor delega por saída estruturada; o subgrafo direto compartilha `messages`, e o wrapper isola um estado privado e devolve só o resultado. | Secretária, aula 23-11 (LangGraph). |
 | Fan-out/fan-in e arbitragem | Nós paralelos escrevem envelopes numa lista com reducer; um detector mede o conflito, e `Command` leva ao árbitro ou ao escalonamento humano. | Saldo do Alfa, aula 23-11 (LangGraph). |
+| Protocolo A2A | Agentes publicam cards com skills e tags; tarefas têm ciclo de vida auditável, pedem clarificação com `input-required` e podem chamar outro agente direto. | Agenda e cadastro, aula 25-11 (LangGraph). |
 
 ## Observações
 
