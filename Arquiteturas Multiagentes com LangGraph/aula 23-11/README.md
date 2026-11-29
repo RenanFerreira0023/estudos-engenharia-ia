@@ -9,6 +9,11 @@ Material: [apostila da aula](./apostila_langgraph_aula_03.html).
   `messages`) e um redator com estado privado chamado por wrapper, que só
   entrega o resumo se ele citar um ID de mensagem existente.
 
+- [Desafio 2 · O saldo do Alfa: três fontes e um árbitro](./Desafio%202%20-%20O%20saldo%20do%20Alfa%20tres%20fontes%20e%20um%20arbitro/):
+  três especialistas em paralelo (fan-out) gravam envelopes na memória
+  episódica; o detector mede o conflito e usa `Command` para ir ao árbitro ou
+  à resposta; com confiança baixa, escala para uma pessoa. Tudo em Python puro.
+
 ## Conceitos praticados
 
 - **Subgrafo direto:** `add_node("nome", subgraph)`; pai e filho compartilham
@@ -18,5 +23,13 @@ Material: [apostila da aula](./apostila_langgraph_aula_03.html).
 - **Supervisor:** `with_structured_output` + `Literal` escolhe o próximo
   especialista ou `FINISH`, com `rationale` para auditoria.
 - **`get_graph(xray=True)`:** desenha os subgrafos abertos.
+- **Protocolo de cooperação:** `Envelope` tipado (sender, recipient, task_id,
+  status, payload, timestamp) gravado na memória episódica.
+- **Fan-out / fan-in:** três `add_edge(START, ...)` e `add_edge([...], destino)`;
+  o reducer `operator.add` é obrigatório (sem ele, `InvalidUpdateError`).
+- **`Command(update=..., goto=...)`:** o nó atualiza o estado e escolhe o próximo.
 
-**Fluxo:** `START → supervisor → (pesquisador | redator) → supervisor → … → FINISH`.
+**Fluxos:**
+
+- Desafio 1: `START → supervisor → (pesquisador | redator) → supervisor → … → FINISH`.
+- Desafio 2: `START → 3 especialistas em paralelo → detectar_conflito → (arbitro → escalonar_humano?) → responder → END`.

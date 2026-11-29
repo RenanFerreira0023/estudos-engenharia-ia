@@ -346,6 +346,22 @@ Responder o que foi combinado sobre um projeto com um resumo que cite as mensage
 
 **Fluxo:** pergunta → supervisor → pesquisador → supervisor → redator (validado) → supervisor → FINISH.
 
+#### [O saldo do Alfa: três fontes em paralelo e um árbitro](./Arquiteturas%20Multiagentes%20com%20LangGraph/aula%2023-11/Desafio%202%20-%20O%20saldo%20do%20Alfa%20tres%20fontes%20e%20um%20arbitro/)
+
+Calcular o saldo de um projeto com três fontes consultadas ao mesmo tempo e
+decidir, com regra clara, quando há conflito e quando escalar.
+
+- **Protocolo:** cada especialista devolve um `Envelope` (Pydantic) gravado
+  na `memoria_episodica`, com reducer `operator.add`.
+- **Fan-out / fan-in:** três `add_edge(START, ...)` e uma barreira no detector;
+  sem o reducer, o LangGraph lança `InvalidUpdateError` (testado).
+- **Conflito e árbitro:** diferença relativa com limite de 0,10; o árbitro
+  prefere o financeiro confirmado, com confiança 0,90 − conflito.
+- **`Command` e escalonamento:** o detector e o árbitro escolhem o próximo nó;
+  confiança abaixo de 0,75 gera um ticket para revisão humana.
+
+**Fluxo:** pergunta → 3 especialistas em paralelo → detector → (árbitro → humano?) → resposta.
+
 ## Conceitos para revisar
 
 | Conceito | Significado neste repositório | Onde começar |
@@ -371,6 +387,7 @@ Responder o que foi combinado sobre um projeto com um resumo que cite as mensage
 | ReAct e First Model | Laço model ⇄ tools decidido pela LLM; um nó Python pode fixar a primeira ferramenta sem chamar o modelo, economizando uma chamada. | Balcão, aula 18-11 (LangGraph). |
 | Plan-and-Execute | Planner gera etapas, executor ReAct resolve uma por vez e replanner decide continuar ou concluir; o estado limita as rodadas. | Orçamento, aula 18-11 (LangGraph). |
 | Supervisor e acoplamento de subgrafos | O supervisor delega por saída estruturada; o subgrafo direto compartilha `messages`, e o wrapper isola um estado privado e devolve só o resultado. | Secretária, aula 23-11 (LangGraph). |
+| Fan-out/fan-in e arbitragem | Nós paralelos escrevem envelopes numa lista com reducer; um detector mede o conflito, e `Command` leva ao árbitro ou ao escalonamento humano. | Saldo do Alfa, aula 23-11 (LangGraph). |
 
 ## Observações
 
