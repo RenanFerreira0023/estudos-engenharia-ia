@@ -1,0 +1,102 @@
+
+======================================================================
+TURNO SIMPLES (sem concorrência)
+======================================================================
+  [Turno único (14h)] Iniciando processamento na thread 'agenda-simples'...
+  [Turno único (14h)] No concluido: agenda_agent
+  [Turno único (14h)] No concluido: tools
+  [Turno único (14h)] No concluido: agenda_agent
+  [Turno único (14h)] Concluido -> Resposta: Proposta de visita ao cliente Alfa em 25/12 14h. Aguardando confirmação.
+
+======================================================================
+ESTRATEGIA: REFUSE
+======================================================================
+  [Turno 1 (14h)] Iniciando processamento na thread 'agenda-refuse'...
+  [Turno 2 (15h)] REJEITADO (estrategia='refuse'): thread 'agenda-refuse' ocupada.
+  [Turno 1 (14h)] No concluido: agenda_agent
+  [Turno 1 (14h)] No concluido: tools
+  [Turno 1 (14h)] No concluido: agenda_agent
+  [Turno 1 (14h)] Concluido -> Resposta: Proposta de visita ao cliente Alfa em 25/12 14h. Aguardando confirmação.
+
+======================================================================
+ESTRATEGIA: QUEUE
+======================================================================
+  [Turno 1 (14h)] Iniciando processamento na thread 'agenda-queue'...
+  [Turno 2 (15h)] ENFILEIRADO aguardando conclusao do turno anterior...
+  [Turno 1 (14h)] No concluido: agenda_agent
+  [Turno 1 (14h)] No concluido: tools
+  [Turno 1 (14h)] No concluido: agenda_agent
+  [Turno 1 (14h)] Concluido -> Resposta: Proposta de visita ao cliente Alfa em 25/12 14h. Aguardando confirmação.
+  [Turno 2 (15h)] Iniciando processamento na thread 'agenda-queue'...
+  [Turno 2 (15h)] No concluido: agenda_agent
+  [Turno 2 (15h)] No concluido: tools
+  [Turno 2 (15h)] No concluido: agenda_agent
+  [Turno 2 (15h)] Concluido -> Resposta: Proposta de visita ao cliente Alfa em 25/12 15h. Aguardando confirmação.
+
+======================================================================
+ESTRATEGIA: INTERRUPT
+======================================================================
+  [Turno 1 (14h)] Iniciando processamento na thread 'agenda-interrupt'...
+  [Turno 2 (15h)] Acionando INTERRUPT na task ativa da thread 'agenda-interrupt'...
+  [Turno 1 (14h)] Execucao INTERROMPIDA/CANCELADA antes do fim!
+  [Turno 2 (15h)] Iniciando processamento na thread 'agenda-interrupt'...
+  [Turno 2 (15h)] No concluido: agenda_agent
+  [Turno 2 (15h)] No concluido: tools
+  [Turno 2 (15h)] No concluido: agenda_agent
+  [Turno 2 (15h)] Concluido -> Resposta: Proposta de visita ao cliente Alfa em 25/12 15h. Aguardando confirmação.
+
+  Estado salvo da thread 'agenda-interrupt' (5 mensagens):
+    1. HumanMessage agende a visita ao cliente Alfa dia 25 às 14h
+    2. HumanMessage não, às 15h
+    3. AIMessage    tool_calls=propor_horario({'data_hora': '25/12 15h'})
+    4. ToolMessage  Proposta: visita em 25/12 15h (horário livre). Aguardando confirmação; nada foi gravado.
+    5. AIMessage    Proposta de visita ao cliente Alfa em 25/12 15h. Aguardando confirmação.
+  Mensagens removidas pelo saneamento: 0
+  tool_calls órfãos no estado final: nenhum
+
+======================================================================
+ESTRATEGIA: INTERRUPT (Turno 2 durante a ferramenta)
+======================================================================
+  [Turno 1 (14h)] Iniciando processamento na thread 'agenda-interrupt-ferramenta'...
+  [Turno 1 (14h)] No concluido: agenda_agent
+  [Turno 2 (15h)] Acionando INTERRUPT na task ativa da thread 'agenda-interrupt-ferramenta'...
+  [Turno 1 (14h)] Execucao INTERROMPIDA/CANCELADA antes do fim!
+  [Saneamento Defensivo] 1 AIMessage(s) com tool_call orfao removida(s) antes de reiniciar a thread.
+  [Turno 2 (15h)] Iniciando processamento na thread 'agenda-interrupt-ferramenta'...
+  [Turno 2 (15h)] No concluido: agenda_agent
+  [Turno 2 (15h)] No concluido: tools
+  [Turno 2 (15h)] No concluido: agenda_agent
+  [Turno 2 (15h)] Concluido -> Resposta: Proposta de visita ao cliente Alfa em 25/12 15h. Aguardando confirmação.
+
+  Estado salvo da thread 'agenda-interrupt-ferramenta' (5 mensagens):
+    1. HumanMessage agende a visita ao cliente Alfa dia 25 às 14h
+    2. HumanMessage não, às 15h
+    3. AIMessage    tool_calls=propor_horario({'data_hora': '25/12 15h'})
+    4. ToolMessage  Proposta: visita em 25/12 15h (horário livre). Aguardando confirmação; nada foi gravado.
+    5. AIMessage    Proposta de visita ao cliente Alfa em 25/12 15h. Aguardando confirmação.
+  Mensagens removidas pelo saneamento: 1
+  tool_calls órfãos no estado final: nenhum
+
+======================================================================
+QUADRO COMPARATIVO
+======================================================================
+estratégia | turno 1          | turno 2          | propostas geradas       | final
+refuse     | completed        | rejected         | 25/12 14h               | 25/12 14h
+queue      | completed_queued | completed_queued | 25/12 14h, 25/12 15h    | 25/12 15h
+interrupt  | cancelled        | completed        | 25/12 15h               | 25/12 15h
+interrupt* | cancelled        | completed        | 25/12 15h               | 25/12 15h
+* Turno 2 disparado durante a ferramenta, e não aos 0,9 s.
+Mensagens removidas pelo saneamento: interrupt = 0, interrupt* = 1
+
+Verificações:
+  [OK] simples: completa com a proposta das 14h
+  [OK] refuse: Turno 2 rejeitado
+  [OK] refuse: termina com 14h (correção perdida)
+  [OK] queue: os dois turnos completam
+  [OK] queue: gera 14h e depois 15h
+  [OK] interrupt: Turno 1 cancelado, Turno 2 completo
+  [OK] interrupt: gera só a proposta das 15h
+  [OK] interrupt: nenhum tool_call órfão no estado salvo
+  [OK] interrupt*: gera só a proposta das 15h
+  [OK] interrupt*: saneamento removeu 1 AIMessage órfã
+  [OK] interrupt*: nenhum tool_call órfão no estado salvo
