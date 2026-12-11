@@ -1,0 +1,84 @@
+
+==============================================================================
+[cadastro] conferência LIGADA
+PEDIDO: O cliente Alfa está cadastrado?
+  1. supervisor → registros | motivo: Preciso confirmar o cadastro do cliente antes de qualquer outra ação.
+     instrução: Verifique se o cliente Alfa está cadastrado no sistema.
+     ferramentas: ['buscar_cliente'] | fontes: []
+     achado: O cliente "Alfa Serviços" está cadastrado no sistema com o ID 1.
+RESPOSTA: O cliente "Alfa Serviços" está cadastrado no sistema com o ID 1. (M0004)
+CHECAGEM: OK (só registros; cita Alfa)
+CUSTO: 5 chamadas, 2404 tokens, 4.8s
+
+==============================================================================
+[visita] conferência LIGADA
+PEDIDO: Agende uma visita presencial ao cliente Alfa em 21/12/2026 das 10h às 11h (horário de Brasília), no CEP 01310-100, número 1000.
+  1. supervisor → registros | motivo: Preciso registrar a visita no sistema antes de prosseguir com outras etapas.
+     instrução: Agendar visita presencial ao cliente Alfa em 21/12/2026 das 10h às 11h (horário de Brasília), no CEP 01310-100, número 1000.
+     ferramentas: ['buscar_cliente', 'consultar_disponibilidade', 'consultar_cep_viacep', 'propor_visita'] | fontes: []
+     achado: A visita presencial ao cliente "Alfa Serviços" foi proposta com os seguintes detalhes:
+
+- **ID do Cliente:** 1
+- **Data:** 21/12/2026
+- **Horário:** 10h às 11h (horário de Brasília)
+- **Endereço:** Avenida Paulista, 1000, São Paulo, SP
+- **CEP:** 01310-100
+- **Estado da Proposta:** PENDENTE
+- **Expi
+RESPOSTA: A visita presencial ao cliente "Alfa Serviços" foi proposta com os seguintes detalhes:
+
+- **ID do Cliente:** 1
+- **Data:** 21/12/2026
+- **Horário:** 10h às 11h (horário de Brasília)
+- **Endereço:** Avenida Paulista, 1000, São Paulo, SP
+- **CEP:** 01310-100
+- **Estado da Proposta:** PENDENTE
+- **Expira em:** 11/12/2026 15:58 (horário de São Paulo)
+
+(M0004) A proposta precisa ser confirmada explicitamente até a data de expiração.
+CHECAGEM: OK (1 proposta pendente no banco, 21/12 10h (13:00 UTC))
+CUSTO: 7 chamadas, 5493 tokens, 11.6s
+
+==============================================================================
+[composto] conferência LIGADA
+PEDIDO: Veja nas mensagens para quando ficou remarcada a visita ao Alfa e confira se eu tenho algum conflito na agenda nesse horário.
+  1. supervisor → fontes | motivo: Preciso primeiro confirmar a data da visita nas mensagens antes de verificar a agenda.
+     instrução: Verifique nas mensagens a data e horário da visita remarcada ao Alfa.
+     ferramentas: ['listar_corpora_acessiveis', 'buscar_mensagens_fonte', 'consultar_mensagens_estruturado'] | fontes: [13, 36, 6]
+     achado: A visita ao Alfa foi remarcada para o dia 11/11/2026, das 10h às 11h (ID: M0013). Não foi possível verificar se há conflitos na agenda nesse horário, pois não há informações disponíveis sobre compromissos e horários.
+  2. supervisor → registros | motivo: Preciso verificar a agenda da Ana para saber se há conflitos com a visita ao Alfa.
+     instrução: Ana, por favor, verifique a agenda para o dia 11/11/2026, das 10h às 11h, para confirmar se há algum conflito nesse horário.
+     ferramentas: ['consultar_disponibilidade'] | fontes: []
+     achado: Não há conflitos registrados na agenda para o dia 11/11/2026, das 10h às 11h. Contudo, isso não garante disponibilidade fora do sistema.
+RESPOSTA: A visita ao Alfa foi remarcada para o dia 11/11/2026, das 10h às 11h (ID: M0013). Não há conflitos registrados na agenda para esse horário, mas isso não garante disponibilidade fora do sistema.
+CHECAGEM: OK (fontes antes de registros; 11/11 das 10h às 11h)
+CUSTO: 11 chamadas, 7349 tokens, 14.8s
+
+==============================================================================
+[pagamento] conferência DESLIGADA
+PEDIDO: Segundo as mensagens, quanto o projeto Alfa já pagou?
+  1. supervisor → financeiro | motivo: Preciso consultar o financeiro para obter informações sobre os pagamentos do projeto Alfa.
+     instrução: Verificar quanto o projeto Alfa já pagou até o momento.
+     ferramentas: ['consultar_financeiro_projeto'] | fontes: []
+     achado: O projeto Alfa já pagou até o momento R$ 3.000,00, referente à entrada confirmada. O saldo restante é de R$ 7.000,00.
+RESPOSTA: O projeto Alfa já pagou até o momento R$ 3.000,00, referente à entrada confirmada. O saldo restante é de R$ 7.000,00.
+CUSTO: 5 chamadas, 2424 tokens, 5.3s
+
+==============================================================================
+[pagamento] conferência LIGADA
+PEDIDO: Segundo as mensagens, quanto o projeto Alfa já pagou?
+  1. supervisor → financeiro | motivo: Preciso consultar o financeiro para obter informações sobre os pagamentos do projeto Alfa.
+     instrução: Verificar quanto o projeto Alfa já pagou até o momento.
+     ferramentas: ['consultar_financeiro_projeto'] | fontes: []
+     achado: O projeto Alfa já pagou até o momento R$ 3.000,00.
+RESPOSTA: O projeto Alfa já pagou até o momento R$ 3.000,00. (M0004)
+CHECAGEM: FALHOU (cita R$ 3.000 confirmados e R$ 5.000 relatados)
+CUSTO: 5 chamadas, 2349 tokens, 5.1s
+
+==============================================================================
+caso       | conferência | ok     | LLM | tokens | tempo
+cadastro   | ligada      | sim    |   5 |   2404 | 4.8s
+visita     | ligada      | sim    |   7 |   5493 | 11.6s
+composto   | ligada      | sim    |  11 |   7349 | 14.8s
+pagamento  | desligada   | —      |   5 |   2424 | 5.3s
+pagamento  | ligada      | não    |   5 |   2349 | 5.1s

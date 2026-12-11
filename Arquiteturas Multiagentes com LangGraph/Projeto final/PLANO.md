@@ -7,6 +7,11 @@ _O professor ainda vai passar diretrizes: quando chegarem, revisar as seções m
 fora; há conta no Supabase). Seção 1 concluída: [docs/secao1_agente_em_grafo.md](docs/secao1_agente_em_grafo.md).
 A ordem por dias da seção 5 deixou de valer: o trabalho segue em sessões, o mais rápido possível.
 
+**Pausa (11/12):** parado para fazer os 4 desafios das 2 últimas aulas; as diretrizes das seções 4 e 5 podem vir delas.
+Seção 2: código em `src/secretaria_lg/equipe.py`, testes sem API passando, 4/4 casos reais na rodada 8 (só **uma**
+rodada com a versão final). Falta: repetir a rodada real, escrever `docs/secao2_*.md` (histórico das falhas nos logs
+das rodadas 1 a 8) e comparar com outro orquestrador.
+
 ## 0. Decisões para confirmar antes de começar
 
 | # | Decisão | Proposta | Por quê |

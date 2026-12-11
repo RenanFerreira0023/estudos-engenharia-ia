@@ -5,6 +5,7 @@
   python scripts/secao2_demo.py --diagrama    # só o Mermaid do grafo (sem custo)
 """
 import argparse
+import re
 import shutil
 import sqlite3
 import sys
@@ -69,7 +70,9 @@ def rodar(nome, com_conferencia=True):
         print(f"  CONFERÊNCIA [{s['conferencia']['status']}]: {s['conferencia']['nota']}")
     resposta = next(m.content for m in reversed(s["messages"]) if isinstance(m, AIMessage))
     print(f"RESPOSTA: {resposta}")
-    ok = bool(confere(s, resposta, banco)) if com_conferencia else None
+    ids = {f["id"] for a in s["achados"] for f in a["fontes"]}
+    citadas = {int(i) for i in re.findall(r"\bM(\d{4})\b", resposta)}
+    ok = bool(confere(s, resposta, banco)) and citadas <= ids if com_conferencia else None
     if ok is not None:
         print(f"CHECAGEM: {'OK' if ok else 'FALHOU'} ({criterio})")
     print(f"CUSTO: {medidor.chamadas_llm} chamadas, {medidor.tokens} tokens, {tempo:.1f}s", flush=True)
