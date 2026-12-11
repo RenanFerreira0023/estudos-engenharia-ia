@@ -1,0 +1,5 @@
+# bancos e checkpoints gerados pelas demonstrações (recriados a cada execução)
+execucao/
+
+# Os logs de evidencias/ entram na entrega (o .gitignore da raiz ignora *.log)
+!evidencias/*.log

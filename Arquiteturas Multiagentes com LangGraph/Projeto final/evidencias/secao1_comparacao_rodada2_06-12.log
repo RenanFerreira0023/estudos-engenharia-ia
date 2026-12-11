@@ -1,0 +1,63 @@
+
+[C1-simples · react] OK (cita Alfa e usou buscar_cliente)
+  ferramentas: ['buscar_cliente']
+  resposta   : O cliente "Alfa Serviços" está cadastrado como pessoa física (PF).
+
+[C1-simples · plan_execute] OK (cita Alfa e usou buscar_cliente)
+  plano executado: buscar_cliente: Buscar cliente pelo nome 'Alfa'.
+  ferramentas: ['buscar_cliente']
+  resposta   : O cliente "Alfa Serviços" está cadastrado. Aqui estão os detalhes:
+
+- **ID:** 1
+- **Nome:** Alfa Serviços
+- **Tipo de Pessoa:** PF (Pessoa Física)
+- **CNPJ:** Não disponível
+- **Origem do Cadastro:** Informado manualmente
+
+[C2-visita · react] OK (1 proposta pendente no banco, 21/12 10h (13:00 UTC))
+  ferramentas: ['buscar_cliente', 'consultar_disponibilidade', 'consultar_cep_viacep', 'propor_visita']
+  resposta   : A visita presencial ao cliente **Alfa Serviços** foi proposta para o dia **21/12/2026**, das **10h às 11h**, no seguinte endereço:
+
+- **Logradouro:** Avenida Paulista
+- **Número:** 1000
+- **Cidade:** São Paulo
+- **UF:** SP
+- **CEP:** 01310-100
+
+A proposta está **pendente** e precisa ser confirmada explicitamente até **06/12/2026 às 11:49** (horário de São Paulo). Após essa data, a proposta expirar
+
+[C2-visita · plan_execute] FALHOU (1 proposta pendente no banco, 21/12 10h (13:00 UTC))
+  plano executado: buscar_cliente: Buscar cliente existente pelo nome 'Alfa'. | consultar_cep_viacep: Consultar endereço no ViaCEP para o CEP 01310-100.
+  ferramentas: ['buscar_cliente', 'consultar_cep_viacep']
+  resposta   : Para agendar a visita presencial ao cliente Alfa, siga as etapas abaixo:
+
+1. **Criar proposta**: Criar uma proposta de visita para o cliente Alfa (ID 1) para o dia 21/12/2026, das 10h às 11h. 
+2. **Confirmar proposta**: Aguardar a confirmação da proposta para que a visita seja considerada agendada. 
+
+Lembre-se, a proposta pendente não é uma reserva confirmada.
+
+[C3-duas-perguntas · react] OK (cita a mensagem 4 (M0004), usou contagem estruturada e busca de fonte)
+  ferramentas: ['listar_corpora_acessiveis', 'listar_corpora_acessiveis', 'consultar_mensagens_estruturado', 'buscar_mensagens_fonte']
+  resposta   : Foram encontradas 1 mensagem do Bruno que menciona "orçamento" e "Alfa".
+
+A mensagem que contém o orçamento do projeto Alfa é a seguinte:
+- **Mensagem ID:** 4
+- **Autor:** Bruno
+- **Data:** 09 de novembro de 2026, 11:03 UTC
+- **Texto:** "Orçamento Alfa: R$ 10.000,00. Entrada combinada de 30%; restante em 20/11/2026."
+
+[C3-duas-perguntas · plan_execute] OK (cita a mensagem 4 (M0004), usou contagem estruturada e busca de fonte)
+  plano executado: consultar_mensagens_estruturado: Filtrar mensagens do Bruno que mencionam orçamento e Alfa. | buscar_mensagens_fonte: Buscar a mensagem específica que contém o orçamento do projeto Alfa.
+  ferramentas: ['listar_corpora_acessiveis', 'consultar_mensagens_estruturado', 'listar_corpora_acessiveis', 'buscar_mensagens_fonte']
+  resposta   : O Bruno mencionou orçamento e Alfa em 1 mensagem. O orçamento do projeto Alfa foi mencionado na mensagem ID 4, datada de 09 de novembro de 2026, às 11:03 UTC, com o seguinte texto: "Orçamento Alfa: R$ 10.000,00. Entrada combinada de 30%; restante em 20/11/2026."
+
+==============================================================================
+caso              | arquitetura  | ok  |  LLM |  tokens |  tempo
+C1-simples        | react        | sim |    2 |    4061 |   3.5s
+C1-simples        | plan_execute | sim |    4 |    5131 |   3.9s
+C2-visita         | react        | sim |    4 |    9367 |   6.2s
+C2-visita         | plan_execute | não |    8 |   10643 |   8.8s
+C3-duas-perguntas | react        | sim |    4 |    7607 |   6.3s
+C3-duas-perguntas | plan_execute | sim |   10 |   15624 |  11.1s
+TOTAL react        : acertos 3/3 · LLM 10 · tokens 21035 · 16.0s
+TOTAL plan_execute : acertos 2/3 · LLM 22 · tokens 31398 · 23.8s

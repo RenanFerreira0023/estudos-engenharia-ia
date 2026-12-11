@@ -1,0 +1,23 @@
+======================================================================
+PROCESSO 1 · grafo ReAct (e o mesmo pedido no create_agent do bloco 1)
+======================================================================
+  PID 17812 · thread ana:demo-secao1
+  mensagens no checkpoint antes do turno: 0
+  usuário    : O cliente Alfa está cadastrado?
+  ferramentas: ['buscar_cliente']
+  resposta   : O cliente "Alfa Serviços" está cadastrado como pessoa física (PF). Se precisar de mais informações, é só avisar!
+  tempo      : 2.4 s
+
+  [bloco 1 · create_agent] ferramentas: ['buscar_cliente']
+  [bloco 1 · create_agent] resposta   : O cliente "Alfa Serviços" está cadastrado como pessoa física (PF).
+  [bloco 1 · create_agent] tempo      : 2.0 s
+
+======================================================================
+PROCESSO 2 · outro processo, mesma thread: a conversa continua
+======================================================================
+  PID 16008 · thread ana:demo-secao1
+  mensagens no checkpoint antes do turno: 4
+  usuário    : Qual cliente eu mencionei nesta conversa?
+  ferramentas: nenhuma
+  resposta   : Você mencionou o cliente "Alfa Serviços" nesta conversa.
+  tempo      : 1.1 s
