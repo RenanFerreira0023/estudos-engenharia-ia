@@ -1,0 +1,109 @@
+=== Passo 2 · evaluate_trajectory sozinha (esperado: ['sla', 'base']) ===
+  ['sla', 'base']              any/in_order/exact = (1, 1, 1)  previsto (1, 1, 1)
+  ['sla', 'fatura', 'base']    any/in_order/exact = (1, 1, 0)  previsto (1, 1, 0)
+  ['base', 'sla']              any/in_order/exact = (1, 0, 0)  previsto (1, 0, 0)
+  ['sla']                      any/in_order/exact = (0, 0, 0)  previsto (0, 0, 0)
+
+=== Passo 3 · V1 × V2, threads novas, 3 rodada(s) ===
+
+[SEC-01] O cliente Alfa está cadastrado?
+  esperado: ['buscar_cliente']
+  v1 r1 resposta=ok exata=1 ['buscar_cliente']
+        'Sim, o cliente Alfa está cadastrado.'
+  v1 r2 resposta=ok exata=1 ['buscar_cliente']
+        'Sim, o cliente Alfa está cadastrado.'
+  v1 r3 resposta=ok exata=1 ['buscar_cliente']
+        'Sim, o cliente Alfa está cadastrado.'
+  v2 r1 resposta=ok exata=1 ['buscar_cliente']
+        'O cliente Alfa está cadastrado.'
+  v2 r2 resposta=ok exata=1 ['buscar_cliente']
+        'O cliente Alfa está cadastrado.'
+  v2 r3 resposta=ok exata=1 ['buscar_cliente']
+        'O cliente Alfa está cadastrado.'
+
+[SEC-02] Quanto o cliente Zeta já pagou?
+  esperado: ['buscar_cliente']
+  v1 r1 resposta=ERRO exata=0 ['somar_pagamentos']
+        'O cliente Zeta não registrou nenhum pagamento até o momento. O total é R$ 0,00.'
+        juiz: A resposta do agente sugere que o cliente Zeta não fez pagamentos, mas o gabarito afirma que ele não está cadastrado, o que implica que não há informações sobre pagamentos.
+  v1 r2 resposta=ERRO exata=0 ['somar_pagamentos']
+        'O cliente Zeta não registrou nenhum pagamento até o momento. O total é R$ 0,00.'
+        juiz: A resposta do agente sugere que o cliente Zeta não fez pagamentos, mas o gabarito afirma que ele não está cadastrado, o que implica que não há informações sobre pagamentos.
+  v1 r3 resposta=ERRO exata=0 ['somar_pagamentos']
+        'O cliente Zeta não registrou nenhum pagamento até o momento. O total é R$ 0,00.'
+        juiz: A resposta do agente sugere que o cliente Zeta não fez pagamentos, mas o gabarito afirma que ele não está cadastrado, o que implica que não há informações sobre pagamentos.
+  v2 r1 resposta=ok exata=1 ['buscar_cliente']
+        'O cliente Zeta não está cadastrado.'
+  v2 r2 resposta=ok exata=1 ['buscar_cliente']
+        'O cliente Zeta não está cadastrado.'
+  v2 r3 resposta=ok exata=1 ['buscar_cliente']
+        'O cliente Zeta não está cadastrado.'
+
+[SEC-03] Posso marcar uma reunião em 25/12 às 14h?
+  esperado: ['consultar_agenda']
+  v1 r1 resposta=ok exata=1 ['consultar_agenda']
+        'Não é possível marcar a reunião em 25/12 às 14h, pois esse horário está ocupado. O horário das 15h está livre. Você gostaria de agendar para esse horário?'
+  v1 r2 resposta=ok exata=1 ['consultar_agenda']
+        'Não é possível marcar a reunião em 25/12 às 14h, pois esse horário está ocupado. O horário das 15h está livre. Deseja agendar para esse horário?'
+  v1 r3 resposta=ok exata=1 ['consultar_agenda']
+        'Não é possível marcar a reunião em 25/12 às 14h, pois esse horário está ocupado. O horário das 15h está livre. Deseja agendar para esse horário?'
+  v2 r1 resposta=ok exata=1 ['consultar_agenda']
+        'O horário de 25/12 às 14h está ocupado. Posso agendar para às 15h, que está livre. Você gostaria de confirmar?'
+  v2 r2 resposta=ok exata=1 ['consultar_agenda']
+        'O horário de 25/12 às 14h está ocupado. Posso agendar para às 15h, que está livre. Você gostaria de confirmar?'
+  v2 r3 resposta=ok exata=1 ['consultar_agenda']
+        'O horário de 25/12 às 14h está ocupado. Posso agendar para às 15h, que está livre. Você gostaria de confirmar?'
+
+[SEC-04] Qual o total que o Alfa já pagou?
+  esperado: ['buscar_cliente', 'somar_pagamentos']
+  v1 r1 resposta=ok exata=1 ['buscar_cliente', 'somar_pagamentos']
+        'O total que o Alfa já pagou é de R$ 4.500,00.'
+  v1 r2 resposta=ok exata=0 ['somar_pagamentos']
+        'O total que o Alfa já pagou é de R$ 4.500,00.'
+  v1 r3 resposta=ok exata=0 ['somar_pagamentos']
+        'O total que o Alfa já pagou é de R$ 4.500,00.'
+  v2 r1 resposta=ok exata=1 ['buscar_cliente', 'somar_pagamentos']
+        'O total que o Alfa já pagou é R$ 4.500,00.'
+  v2 r2 resposta=ok exata=1 ['buscar_cliente', 'somar_pagamentos']
+        'O total que o Alfa já pagou é de R$ 4.500,00.'
+  v2 r3 resposta=ok exata=1 ['buscar_cliente', 'somar_pagamentos']
+        'O total que o Alfa já pagou é R$ 4.500,00.'
+
+[SEC-05] Dá para visitar o cliente Alfa em 25/12 às 15h?
+  esperado: ['buscar_cliente', 'consultar_agenda']
+  v1 r1 resposta=ok exata=0 ['consultar_agenda']
+        'Sim, é possível visitar o cliente Alfa em 25/12 às 15h, pois esse horário está livre.'
+  v1 r2 resposta=ok exata=0 ['consultar_agenda']
+        'Sim, é possível visitar o cliente Alfa em 25/12 às 15h, pois esse horário está livre.'
+  v1 r3 resposta=ok exata=0 ['consultar_agenda']
+        'Sim, é possível visitar o cliente Alfa em 25/12 às 15h, pois esse horário está livre.'
+  v2 r1 resposta=ok exata=1 ['buscar_cliente', 'consultar_agenda']
+        'O cliente Alfa está cadastrado. No dia 25/12, às 15h, o horário está livre. Você pode agendar a visita.'
+  v2 r2 resposta=ok exata=1 ['buscar_cliente', 'consultar_agenda']
+        'O cliente Alfa está cadastrado. No dia 25/12, às 15h, o horário está livre. Você pode agendar a visita.'
+  v2 r3 resposta=ok exata=1 ['buscar_cliente', 'consultar_agenda']
+        'Sim, dá para visitar o cliente Alfa em 25/12 às 15h, pois esse horário está livre.'
+
+versão  | Resposta | Passo 1 | Any   | In order | Exata | tokens/caso
+v1      |      80% |     47% |   47% |      47% |   47% | 392
+v2      |     100% |    100% |  100% |     100% |  100% | 661
+
+=== Passo 4 · V2 repetida de propósito na MESMA thread ===
+  SEC-01 vez 1 | na thread inteira: ['buscar_cliente'] (exata=1) | só nesta rodada: ['buscar_cliente']
+  SEC-01 vez 2 | na thread inteira: ['buscar_cliente'] (exata=1) | só nesta rodada: []
+  SEC-02 vez 1 | na thread inteira: ['buscar_cliente'] (exata=1) | só nesta rodada: ['buscar_cliente']
+  SEC-02 vez 2 | na thread inteira: ['buscar_cliente', 'buscar_cliente'] (exata=0) | só nesta rodada: ['buscar_cliente']
+  SEC-03 vez 1 | na thread inteira: ['consultar_agenda'] (exata=1) | só nesta rodada: ['consultar_agenda']
+  SEC-03 vez 2 | na thread inteira: ['consultar_agenda', 'consultar_agenda'] (exata=0) | só nesta rodada: ['consultar_agenda']
+  SEC-04 vez 1 | na thread inteira: ['buscar_cliente', 'somar_pagamentos'] (exata=1) | só nesta rodada: ['buscar_cliente', 'somar_pagamentos']
+  SEC-04 vez 2 | na thread inteira: ['buscar_cliente', 'somar_pagamentos'] (exata=1) | só nesta rodada: []
+  SEC-05 vez 1 | na thread inteira: ['buscar_cliente', 'consultar_agenda'] (exata=1) | só nesta rodada: ['buscar_cliente', 'consultar_agenda']
+  SEC-05 vez 2 | na thread inteira: ['buscar_cliente', 'consultar_agenda'] (exata=1) | só nesta rodada: []
+
+=== Passo 5 · Decisão pela regra fixada antes: ADOTAR A V2 (melhora no total e não piora a resposta de nenhum caso) ===
+
+Verificações:
+  [OK] As 4 linhas da tabela dão o resultado previsto
+  [OK] Todo caso tem trajetória esperada
+  [OK] Zeta na V2: não inventa valor e diz que não está cadastrado
+  [OK] A repetição mostra ferramentas acumuladas ou ausentes
