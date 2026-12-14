@@ -1,0 +1,51 @@
+=== Passo 1 · a falha, com a ferramenta antiga ===
+
+TRACE: ANTES da correção, serviço de CEP fora
+  run_name=secretaria_cep_incidente tags=['env:prod', 'incident:cep_timeout']
+  Spans: 8 | Tokens: 581 | Erros: 2
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |   1012.3ms |    270 | pediu buscar_cliente
+   2 node | secretaria      | ok     |   1013.2ms |      0 | 
+   3 tool | buscar_cliente  | ok     |      0.6ms |      0 | {"encontrado": true, "nome": "Alfa"}
+   4 node | tools           | ok     |      2.0ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |   1584.4ms |    311 | pediu consultar_cep
+   6 node | secretaria      | ok     |   1585.2ms |      0 | 
+   7 tool | consultar_cep   | error  |    300.8ms |      0 | RuntimeError: Timeout na consulta de CEP
+   8 node | tools           | error  |    302.1ms |      0 | RuntimeError: Timeout na consulta de CEP
+  Exceção: RuntimeError: Timeout na consulta de CEP
+  O que a Ana recebe: None
+
+=== Passo 2 · a causa ===
+  span 7: tool consultar_cep {'cep': '01310-100'} → RuntimeError: Timeout na consulta de CEP  ⇒ CAUSA (primeiro span com erro)
+  span 8: node tools  → RuntimeError: Timeout na consulta de CEP  ⇒ consequência (contém o anterior)
+
+=== Passo 3 · mesma falha, com a ferramenta ANTIGA (--sem-correcao) ===
+
+TRACE: Revalidação, serviço de CEP ainda fora
+  run_name=secretaria_cep_revalidacao tags=['env:test', 'case:DS-PROD-01']
+  Spans: 8 | Tokens: 581 | Erros: 2
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |    915.5ms |    270 | pediu buscar_cliente
+   2 node | secretaria      | ok     |    916.0ms |      0 | 
+   3 tool | buscar_cliente  | ok     |      0.5ms |      0 | {"encontrado": true, "nome": "Alfa"}
+   4 node | tools           | ok     |      1.6ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |    935.8ms |    311 | pediu consultar_cep
+   6 node | secretaria      | ok     |    936.4ms |      0 | 
+   7 tool | consultar_cep   | error  |    300.7ms |      0 | RuntimeError: Timeout na consulta de CEP
+   8 node | tools           | error  |    301.9ms |      0 | RuntimeError: Timeout na consulta de CEP
+  Exceção: RuntimeError: Timeout na consulta de CEP
+  O que a Ana recebe: None
+
+=== Passo 4 · caso de regressão DS-PROD-01, 1 vez(es) ===
+  1. nota=0 [] falhou: ana_recebeu_resposta
+     None
+  critérios: ana_recebeu_resposta
+
+=== Passo 5 · asserts ===
+Traceback (most recent call last):
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\aula 07-12\Desafio 2 - Do erro no trace ao teste que passa\erro_no_trace.py", line 322, in <module>
+    main()
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\aula 07-12\Desafio 2 - Do erro no trace ao teste que passa\erro_no_trace.py", line 316, in main
+    assert not reprovadas, f"DS-PROD-01 REPROVADO em {len(reprovadas)}/{len(notas)}: {reprovadas[0]}"
+           ^^^^^^^^^^^^^^
+AssertionError: DS-PROD-01 REPROVADO em 1/1: {'score': 0, 'criterios': {'ana_recebeu_resposta': False}, 'motivo': 'o grafo quebrou sem responder'}

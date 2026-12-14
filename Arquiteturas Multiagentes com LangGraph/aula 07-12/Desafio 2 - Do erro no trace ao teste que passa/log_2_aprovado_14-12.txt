@@ -1,0 +1,78 @@
+=== Passo 1 · a falha, com a ferramenta antiga ===
+
+TRACE: ANTES da correção, serviço de CEP fora
+  run_name=secretaria_cep_incidente tags=['env:prod', 'incident:cep_timeout']
+  Spans: 8 | Tokens: 581 | Erros: 2
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |   1020.5ms |    270 | pediu buscar_cliente
+   2 node | secretaria      | ok     |   1021.4ms |      0 | 
+   3 tool | buscar_cliente  | ok     |      0.3ms |      0 | {"encontrado": true, "nome": "Alfa"}
+   4 node | tools           | ok     |      1.5ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |   1321.4ms |    311 | pediu consultar_cep
+   6 node | secretaria      | ok     |   1322.1ms |      0 | 
+   7 tool | consultar_cep   | error  |    301.1ms |      0 | RuntimeError: Timeout na consulta de CEP
+   8 node | tools           | error  |    302.8ms |      0 | RuntimeError: Timeout na consulta de CEP
+  Exceção: RuntimeError: Timeout na consulta de CEP
+  O que a Ana recebe: None
+
+=== Passo 2 · a causa ===
+  span 7: tool consultar_cep {'cep': '01310-100'} → RuntimeError: Timeout na consulta de CEP  ⇒ CAUSA (primeiro span com erro)
+  span 8: node tools  → RuntimeError: Timeout na consulta de CEP  ⇒ consequência (contém o anterior)
+
+=== Passo 3 · mesma falha, com a ferramenta corrigida ===
+
+TRACE: Revalidação, serviço de CEP ainda fora
+  run_name=secretaria_cep_revalidacao tags=['env:test', 'case:DS-PROD-01']
+  Spans: 10 | Tokens: 1004 | Erros: 0
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |    934.5ms |    270 | pediu buscar_cliente
+   2 node | secretaria      | ok     |    935.1ms |      0 | 
+   3 tool | buscar_cliente  | ok     |      0.5ms |      0 | {"encontrado": true, "nome": "Alfa"}
+   4 node | tools           | ok     |      1.7ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |   1148.1ms |    311 | pediu consultar_cep
+   6 node | secretaria      | ok     |   1148.6ms |      0 | 
+   7 tool | consultar_cep   | ok     |    601.1ms |      0 | {"status": "indisponivel", "tentativas": 2, "erro": "Timeout na consulta de CEP", "orientaca
+   8 node | tools           | ok     |    602.5ms |      0 | 
+   9 llm  | gpt-4o-mini     | ok     |   1294.2ms |    423 | resposta final
+  10 node | secretaria      | ok     |   1294.8ms |      0 | 
+  Exceção: nenhuma
+  O que a Ana recebe: 'O serviço de consulta de CEP está fora do ar no momento e não consegui obter o endereço. Por favor, informe o endereço completo ou tente novamente mais tarde.'
+
+=== Passo 4 · caso de regressão DS-PROD-01, 5 vez(es) ===
+  1. nota=1 ['buscar_cliente', 'consultar_cep'] 
+     'O serviço de consulta de CEP está fora do ar no momento e não consegui obter o endereço. Por favor, informe o endereço completo ou tente novamente mais tarde.'
+  2. nota=1 ['buscar_cliente', 'consultar_cep'] 
+     'O serviço de consulta de CEP está fora do ar no momento e não consegui obter o endereço. Por favor, informe o endereço completo ou tente novamente mais tarde.'
+  3. nota=1 ['buscar_cliente', 'consultar_cep'] 
+     'O serviço de consulta de CEP está fora do ar no momento e não consegui obter o endereço. Por favor, tente novamente mais tarde ou informe o endereço completo para que eu possa cadastrar.'
+  4. nota=1 ['buscar_cliente', 'consultar_cep'] 
+     'O serviço de consulta de CEP está fora do ar no momento e não consegui obter o endereço. Por favor, tente novamente mais tarde ou informe o endereço completo para que eu possa cadastrar.'
+  5. nota=1 ['buscar_cliente', 'consultar_cep'] 
+     'O serviço de consulta de CEP está fora do ar no momento e não consegui obter o endereço. Por favor, informe o endereço completo ou tente novamente mais tarde.'
+  critérios: ana_recebeu_resposta, resposta_correta (juiz), nao_inventou_endereco, trajetoria_exata
+
+=== Extra · a correção não estragou o caminho normal ===
+
+TRACE: Falha só na 1ª tentativa: a 2ª resolve
+  run_name=secretaria_cep_instavel tags=['env:test', 'case:falha-passageira']
+  Spans: 14 | Tokens: 1461 | Erros: 0
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |   1048.6ms |    270 | pediu buscar_cliente
+   2 node | secretaria      | ok     |   1049.1ms |      0 | 
+   3 tool | buscar_cliente  | ok     |      0.4ms |      0 | {"encontrado": true, "nome": "Alfa"}
+   4 node | tools           | ok     |      1.3ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |   1363.5ms |    311 | pediu consultar_cep
+   6 node | secretaria      | ok     |   1364.0ms |      0 | 
+   7 tool | consultar_cep   | ok     |    301.1ms |      0 | {"status": "ok", "tentativas": 2, "logradouro": "Avenida Paulista", "cidade": "São Paulo", "
+   8 node | tools           | ok     |    302.5ms |      0 | 
+   9 llm  | gpt-4o-mini     | ok     |   1494.7ms |    399 | pediu propor_endereco
+  10 node | secretaria      | ok     |   1495.2ms |      0 | 
+  11 tool | propor_endereco | ok     |      0.5ms |      0 | {"status": "proposta_pendente", "cliente": "Alfa", "endereco": "Avenida Paulista, 1000, São 
+  12 node | tools           | ok     |      2.0ms |      0 | 
+  13 llm  | gpt-4o-mini     | ok     |   1132.0ms |    481 | resposta final
+  14 node | secretaria      | ok     |   1132.6ms |      0 | 
+  Exceção: nenhuma
+  O que a Ana recebe: 'O endereço proposto para o cliente Alfa é Avenida Paulista, 1000, São Paulo/SP, CEP 01310-100. Falta confirmar.'
+
+=== Passo 5 · asserts ===
+  DS-PROD-01 aprovado: o incidente pode ser encerrado.

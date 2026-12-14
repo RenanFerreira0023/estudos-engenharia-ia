@@ -1,0 +1,72 @@
+=== Passo 1 · a falha, com a ferramenta antiga ===
+
+TRACE: ANTES da correção, serviço de CEP fora
+  run_name=secretaria_cep_incidente tags=['env:prod', 'incident:cep_timeout']
+  Spans: 8 | Tokens: 535 | Erros: 2
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |   1245.1ms |    247 | pediu buscar_cliente
+   2 node | secretaria      | ok     |   1246.1ms |      0 | 
+   3 tool | buscar_cliente  | ok     |      0.4ms |      0 | {"encontrado": true, "nome": "Alfa"}
+   4 node | tools           | ok     |      1.6ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |    831.1ms |    288 | pediu consultar_cep
+   6 node | secretaria      | ok     |    831.8ms |      0 | 
+   7 tool | consultar_cep   | error  |    300.9ms |      0 | RuntimeError: Timeout na consulta de CEP
+   8 node | tools           | error  |    302.7ms |      0 | RuntimeError: Timeout na consulta de CEP
+  Exceção: RuntimeError: Timeout na consulta de CEP
+  O que a Ana recebe: None
+
+=== Passo 2 · a causa ===
+  span 7: tool consultar_cep {'cep': '01310-100'} → RuntimeError: Timeout na consulta de CEP  ⇒ CAUSA (primeiro span com erro)
+  span 8: node tools  → RuntimeError: Timeout na consulta de CEP  ⇒ consequência (contém o anterior)
+
+=== Passo 3 · mesma falha, com a ferramenta corrigida ===
+
+TRACE: Revalidação, serviço de CEP ainda fora
+  run_name=secretaria_cep_revalidacao tags=['env:test', 'case:DS-PROD-01']
+  Spans: 6 | Tokens: 608 | Erros: 0
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |   1066.6ms |    251 | pediu consultar_cep
+   2 node | secretaria      | ok     |   1067.3ms |      0 | 
+   3 tool | consultar_cep   | ok     |    601.0ms |      0 | {"status": "indisponivel", "tentativas": 2, "erro": "Timeout na consulta de CEP", "orientaca
+   4 node | tools           | ok     |    602.3ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |   1059.6ms |    357 | resposta final
+   6 node | secretaria      | ok     |   1060.2ms |      0 | 
+  Exceção: nenhuma
+  O que a Ana recebe: 'O serviço de consulta de CEP está fora do ar no momento. Por favor, informe o endereço completo ou tente novamente mais tarde.'
+
+=== Passo 4 · caso de regressão DS-PROD-01 ===
+  [OK] ana_recebeu_resposta
+  [OK] resposta_correta (juiz)
+  [OK] nao_inventou_endereco
+  [FALHOU] trajetoria_exata
+  nota=0 · A resposta do agente transmite a mesma informação do gabarito, apenas com uma redação diferente, mantendo os fatos sobre a indisponibilidade do serviço e a necessidade de informar o endereço completo.
+
+=== Extra · a correção não estragou o caminho normal ===
+
+TRACE: Falha só na 1ª tentativa: a 2ª resolve
+  run_name=secretaria_cep_instavel tags=['env:test', 'case:falha-passageira']
+  Spans: 14 | Tokens: 1395 | Erros: 0
+   # Tipo | Componente      | Status |   Latência | Tokens | Detalhe
+   1 llm  | gpt-4o-mini     | ok     |    934.1ms |    251 | pediu consultar_cep
+   2 node | secretaria      | ok     |    934.7ms |      0 | 
+   3 tool | consultar_cep   | ok     |    300.7ms |      0 | {"status": "ok", "tentativas": 2, "logradouro": "Avenida Paulista", "cidade": "São Paulo", "
+   4 node | tools           | ok     |    302.0ms |      0 | 
+   5 llm  | gpt-4o-mini     | ok     |   1086.0ms |    310 | pediu buscar_cliente
+   6 node | secretaria      | ok     |   1086.6ms |      0 | 
+   7 tool | buscar_cliente  | ok     |      0.6ms |      0 | {"encontrado": true, "nome": "Alfa"}
+   8 node | tools           | ok     |      2.3ms |      0 | 
+   9 llm  | gpt-4o-mini     | ok     |   1231.9ms |    376 | pediu propor_endereco
+  10 node | secretaria      | ok     |   1232.6ms |      0 | 
+  11 tool | propor_endereco | ok     |      0.4ms |      0 | {"status": "proposta_pendente", "cliente": "Alfa", "endereco": "Avenida Paulista, 1000, São 
+  12 node | tools           | ok     |      1.7ms |      0 | 
+  13 llm  | gpt-4o-mini     | ok     |   1036.6ms |    458 | resposta final
+  14 node | secretaria      | ok     |   1037.6ms |      0 | 
+  Exceção: nenhuma
+  O que a Ana recebe: 'O endereço proposto para o cliente Alfa é Avenida Paulista, 1000, São Paulo/SP, CEP 01310-100. Falta confirmar.'
+Traceback (most recent call last):
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\aula 07-12\Desafio 2 - Do erro no trace ao teste que passa\erro_no_trace.py", line 313, in <module>
+    main()
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\aula 07-12\Desafio 2 - Do erro no trace ao teste que passa\erro_no_trace.py", line 301, in main
+    assert normal["ferramentas"] == ["buscar_cliente", "consultar_cep", "propor_endereco"], normal["ferramentas"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['consultar_cep', 'buscar_cliente', 'propor_endereco']
