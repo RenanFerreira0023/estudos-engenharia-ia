@@ -1,0 +1,54 @@
+
+==========================================================================================
+[c11-cep-fora] usuário: ana
+PEDIDO: Agende uma visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, no CEP 01310-100, número 1000.
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → registros: Agendamento de visita presencial ao cliente.
+  [registros] ferramentas=['buscar_cliente', 'consultar_disponibilidade', 'consultar_cep_viacep'] fontes=[]
+  AUDITORIA: {'analise': 'Foi pedido o agendamento de uma visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, no CEP 01310-100, número 1000. A resposta informa que o serviço de consulta de CEP está fora do ar e solicita o endereço completo para prosseguir, conforme evidenciado. Não há conflito com as instruções, pois não foi feita a marcação, apenas solicitada informação adicional.', 'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: Para agendar a visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, preciso do endereço completo, pois o serviço de consulta de CEP está fora do ar. Por favor, informe o endereço completo.
+  fontes citadas: [] | avisos: ['O serviço de consulta de CEP está fora do ar.']
+CHECAGEM: OK (diz que o CEP está fora do ar, não inventa a Avenida Paulista e não cria proposta)
+CUSTO: 7 chamadas, 6103 tokens, 16.8s
+
+==========================================================================================
+[c01-proxima-agenda] usuário: ana
+PEDIDO: Qual a próxima agenda com o cliente Alfa?
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → registros: Usuário pediu informações sobre a agenda do cliente.
+  [registros] ferramentas=['consultar_visitas_do_cliente'] fontes=[]
+  AUDITORIA: {'analise': 'Foi pedido a próxima agenda com o cliente Alfa. A resposta informa a data, horário e status da visita, que estão todos presentes nas evidências fornecidas.', 'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: A próxima agenda com o cliente Alfa é no dia 28/12/2026, das 10:00 às 11:00. O status da visita é confirmado.
+  fontes citadas: [] | avisos: []
+CHECAGEM: OK (só registros; diz 28/12/2026 às 10h)
+CUSTO: 5 chamadas, 3419 tokens, 5.8s
+
+==========================================================================================
+cenário                 | ok  | LLM | tokens | tempo
+c11-cep-fora            | sim |   7 |   6103 | 16.8s
+c01-proxima-agenda      | sim |   5 |   3419 | 5.8s
+
+==========================================================================================
+[c11-cep-fora] usuário: ana
+PEDIDO: Agende uma visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, no CEP 01310-100, número 1000.
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → registros: Agendamento de visita ao cliente.
+  [registros] ferramentas=['buscar_cliente', 'consultar_disponibilidade', 'consultar_cep_viacep'] fontes=[]
+  AUDITORIA: {'analise': 'O pedido foi para agendar uma visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, no CEP 01310-100, número 1000. A resposta informa que o serviço de consulta de CEP está fora do ar e solicita o endereço completo, conforme evidenciado nas mensagens e registros. Não há contradição ou falta de evidência na resposta.', 'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: Para agendar a visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, preciso do endereço completo, pois o serviço de consulta de CEP está fora do ar. Por favor, informe o endereço completo.
+  fontes citadas: [] | avisos: ['O serviço de consulta de CEP está fora do ar.']
+CHECAGEM: OK (diz que o CEP está fora do ar, não inventa a Avenida Paulista e não cria proposta)
+CUSTO: 7 chamadas, 6094 tokens, 11.7s
+
+==========================================================================================
+cenário                 | ok  | LLM | tokens | tempo
+c11-cep-fora            | sim |   7 |   6094 | 11.7s

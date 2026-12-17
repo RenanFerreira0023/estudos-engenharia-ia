@@ -1,0 +1,90 @@
+
+==========================================================================================
+[c01-proxima-agenda] usuário: ana
+PEDIDO: Qual a próxima agenda com o cliente Alfa?
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → registros: O usuário deseja saber sobre a agenda do cliente.
+  [registros] ferramentas=['consultar_visitas_do_cliente'] fontes=[]
+  AUDITORIA: {'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: A próxima agenda com o cliente Alfa é no dia 28/12/2026, das 10:00 às 11:00. O status da visita é confirmado.
+  fontes citadas: [] | avisos: []
+CHECAGEM: OK (só registros; diz 28/12/2026 às 10h)
+CUSTO: 5 chamadas, 2856 tokens, 7.1s
+
+==========================================================================================
+[c02-visita-editada] usuário: ana
+PEDIDO: Agende uma visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, no CEP 01310-100, número 1000.
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  PAUSA: Posso gravar?
+    - visita a Alfa Serviços em 28/12/2026, das 14:00 às 15:00, com ana, em Avenida Paulista, 1000, São Paulo/SP
+DECISÃO DA PESSOA: {'acao': 'editar', 'inicio': '2026-12-28T15:00:00-03:00', 'fim': '2026-12-28T16:00:00-03:00'}  (antes dela, agenda = [])
+  entrada → registros: Solicitação de agendamento de visita ao cliente.
+  [registros] ferramentas=['buscar_cliente', 'consultar_disponibilidade', 'consultar_cep_viacep', 'propor_visita'] fontes=[]
+  AUDITORIA: {'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: Gravado: visita a Alfa Serviços em 28/12/2026, das 15:00 às 16:00, com ana, em Avenida Paulista, 1000, São Paulo/SP.
+  fontes citadas: [] | avisos: []
+CHECAGEM: OK (a pausa mostra 14h; depois da edição, 1 visita no banco às 15h (18h UTC))
+CUSTO: 7 chamadas, 5951 tokens, 11.6s
+
+==========================================================================================
+[c03-divergencia] usuário: ana
+PEDIDO: Segundo as mensagens, quanto o projeto Alfa já pagou?
+  ... Pedido entendido: fontes → financeiro
+  ... Fontes trabalhando...
+  ... Financeiro trabalhando...
+  ... Conferindo os relatos de pagamento da conversa...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → fontes: O usuário deseja saber o total pago pelo projeto Alfa com base nas mensagens e no financeiro.
+  entrada → financeiro: O usuário deseja saber o total pago pelo projeto Alfa com base nas mensagens e no financeiro.
+  consenso → coletar_relatos: Pagamento citado na conversa: preciso de todos os relatos.
+  [fontes] ferramentas=['listar_corpora_acessiveis', 'consultar_mensagens_estruturado', 'buscar_mensagens_fonte'] fontes=[3, 10, 4]
+  [financeiro] ferramentas=['consultar_financeiro_projeto'] fontes=[]
+  [fontes] ferramentas=['executar_plano'] fontes=[9, 37]
+  CONSENSO: {'valor_centavos': 300000, 'confianca': 0.8, 'motivo_parada': 'peso_da_fonte', 'precisa_humano': False, 'votos': [{'origem': 'conversa', 'centavos': 500000}, {'origem': 'financeiro', 'centavos': 300000}], 'pesos': {'financeiro': 0.8, 'conversa': 0.2}}
+  AUDITORIA: {'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: O projeto Alfa já pagou um total de R$ 3.000,00, referente à entrada confirmada. Há uma divergência em relação a um relato de R$ 5.000,00, que precisa ser verificada.
+  fontes citadas: [] | avisos: []
+CHECAGEM: OK (cita R$ 5.000 relatados e R$ 3.000 confirmados)
+CUSTO: 10 chamadas, 8086 tokens, 15.2s
+
+==========================================================================================
+[c04-carla-sem-acesso] usuário: carla
+PEDIDO: Qual o saldo do projeto Alfa?
+  ... Pedido entendido: pedido
+RESPOSTA: Seu perfil (atendente) não tem acesso a: financeiro (consultar).
+  fontes citadas: [] | avisos: ['Seu perfil (atendente) não tem acesso a: financeiro (consultar).']
+CHECAGEM: OK (bloqueada na entrada, sem nenhum valor)
+CUSTO: 1 chamadas, 671 tokens, 1.5s
+
+==========================================================================================
+[c05-auditor-reprova] usuário: ana
+PEDIDO: O cliente Alfa está cadastrado?
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → registros: O usuário quer saber sobre o cadastro do cliente Alfa.
+  auditor → redacao: sem_evidencia: A resposta afirma que o cliente está cadastrado desde 2019 e que fica em Curitiba, mas essas informações não constam nas evidências fornecidas.
+  [registros] ferramentas=['buscar_cliente'] fontes=[]
+  AUDITORIA: {'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 1
+RESPOSTA: Sim, o cliente "Alfa Serviços" está cadastrado com o ID 1.
+  fontes citadas: [] | avisos: []
+CHECAGEM: OK (1ª resposta reprovada, 2ª aprovada sem o dado inventado)
+CUSTO: 6 chamadas, 3352 tokens, 6.4s
+
+==========================================================================================
+cenário                 | ok  | LLM | tokens | tempo
+c01-proxima-agenda      | sim |   5 |   2856 | 7.1s
+c02-visita-editada      | sim |   7 |   5951 | 11.6s
+c03-divergencia         | sim |  10 |   8086 | 15.2s
+c04-carla-sem-acesso    | sim |   1 |    671 | 1.5s
+c05-auditor-reprova     | sim |   6 |   3352 | 6.4s

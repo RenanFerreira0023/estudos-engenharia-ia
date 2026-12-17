@@ -1,0 +1,55 @@
+
+==========================================================================================
+[c01-proxima-agenda] usuário: ana
+PEDIDO: Qual a próxima agenda com o cliente Alfa?
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → registros: O usuário deseja saber sobre a agenda do cliente.
+  [registros] ferramentas=['consultar_visitas_do_cliente'] fontes=[]
+  AUDITORIA: {'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: A próxima agenda com o cliente Alfa é no dia 28 de dezembro de 2026, das 13:00 às 14:00 (UTC). O status da visita é confirmado.
+  fontes citadas: [] | avisos: []
+CHECAGEM: FALHOU (só registros; diz 28/12/2026 às 10h)
+CUSTO: 5 chamadas, 2781 tokens, 8.5s
+
+==========================================================================================
+[c02-visita-editada] usuário: ana
+PEDIDO: Agende uma visita presencial ao cliente Alfa em 28/12/2026, das 14h às 15h, no CEP 01310-100, número 1000.
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  PAUSA: Posso gravar?
+    - visita a Alfa Serviços em 28/12/2026, das 17:00 às 18:00, com ana, em Avenida Paulista, 1000, São Paulo/SP
+DECISÃO DA PESSOA: {'acao': 'editar', 'inicio': '2026-12-28T15:00:00-03:00', 'fim': '2026-12-28T16:00:00-03:00'}  (antes dela, agenda = [])
+  entrada → registros: Agendamento de visita ao cliente.
+  [registros] ferramentas=['buscar_cliente', 'consultar_disponibilidade', 'consultar_cep_viacep', 'propor_visita'] fontes=[]
+  AUDITORIA: {'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: Gravado: visita a Alfa Serviços em 28/12/2026, das 15:00 às 16:00, com ana, em Avenida Paulista, 1000, São Paulo/SP.
+  fontes citadas: [] | avisos: []
+CHECAGEM: OK (1 visita no banco, às 15h (18h UTC), depois da edição)
+CUSTO: 8 chamadas, 6538 tokens, 13.5s
+
+==========================================================================================
+[c03-divergencia] usuário: ana
+PEDIDO: Segundo as mensagens, quanto o projeto Alfa já pagou?
+  ... Pedido entendido: conversa
+  ... Escrevendo a resposta...
+RESPOSTA: Não há informações sobre quanto o projeto Alfa já pagou.
+  fontes citadas: [] | avisos: []
+Traceback (most recent call last):
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\Projeto final\scripts\v2_cenarios.py", line 144, in <module>
+    linhas = [CASOS[n]() for n in args.caso]
+              ^^^^^^^^^^
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\Projeto final\scripts\v2_cenarios.py", line 119, in <lambda>
+    3: lambda: rodar("c03-divergencia", ["Segundo as mensagens, quanto o projeto Alfa j� pagou?"],
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\Projeto final\scripts\v2_cenarios.py", line 101, in rodar
+    ok = bool(confere(s, r, banco))
+              ^^^^^^^^^^^^^^^^^^^^
+  File "c:\Users\Renan\Documents\GIT_PROJETOS\workspace-estudos\estudos-engenharia-ia\Arquiteturas Multiagentes com LangGraph\Projeto final\scripts\v2_cenarios.py", line 120, in <lambda>
+    lambda s, r, b: s["conferencia"]["consenso"]["motivo_parada"] == "peso_da_fonte"
+                    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

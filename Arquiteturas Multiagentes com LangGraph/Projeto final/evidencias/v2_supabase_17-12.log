@@ -1,0 +1,30 @@
+1) Preparo no Supabase: {'estado': 'atual', 'mensagens': 40, 'backend': 'supabase_pgvector'}
+
+2) Mesma pergunta nos dois índices (top 3):
+   - Quando o cliente Alfa aceitou o orçamento?
+     Supabase [15, 4, 3] [0.6911, 0.6553, 0.5891]
+     FAISS    [15, 4, 3]
+     1º trecho: Carla: O cliente Beta ainda não aceitou o orçamento.
+   - Alguém falou de pagamento recebido?
+     Supabase [9, 38, 37] [0.5774, 0.5278, 0.5042]
+     FAISS    [9, 38, 37]
+     1º trecho: Bruno: Foi informado o recebimento de R$ 3.000,00 do Alfa hoje. Conferir antes de registrar.
+   - Qual foi o endereço combinado para a visita?
+     Supabase [8, 32, 30] [0.5148, 0.497, 0.4791]
+     FAISS    [8, 32, 30]
+     1º trecho: Ana: Confirmo visita Alfa em 10/11/2026, das 14h às 15h, comigo como atendente. Endereço ainda 
+   Mesma ordem nos dois: 3/3
+
+3) Tabela fontes_vetores no Supabase: 40 linhas da empresa demo; colunas ['empresa_id', 'corpus_id', 'mensagem_id', 'modelo_id', 'versao_corpus', 'embedding', 'criado_em']
+   Tem coluna de texto? False  |  RLS ligado (API pública bloqueada)? True
+
+4) Carla pede a mesma busca:
+   {'status': 'acesso_negado'}
+
+5) Supabase fora do ar (URL quebrada de propósito):
+   status=ok backend=faiss_local aviso=Supabase indisponível (OperationalError); busca feita no índice local.
+   IDs: [15, 4, 3]
+
+6) Grafo completo, pergunta aberta: Na conversa, onde foi dito que o endereço da visita do Alfa ainda não estava definido?
+   [fontes] ferramentas=['consultar_mensagens', 'listar_corpora_acessiveis', 'buscar_mensagens_fonte'] índice usado=['supabase_pgvector']
+   RESPOSTA: Na conversa, foi mencionado que o endereço da visita do Alfa ainda não estava definido na mensagem de Ana: "Confirmo visita Alfa em 10/11/2026, das 14h às 15h, comigo como atendente. Endereço ainda será informado." (M0008).

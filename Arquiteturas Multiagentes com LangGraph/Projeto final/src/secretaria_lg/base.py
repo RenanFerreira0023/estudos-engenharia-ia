@@ -31,7 +31,7 @@ __all__ = [
     "Agenda", "Banco", "Contexto", "CONVERSA_FICTICIA", "RAIZ_PROJETO", "RAIZ_BLOCO1",
     "criar_agente_agenda", "criar_ferramentas_agenda", "montar_prompt_agenda",
     "obter_chave_api", "criar_modelo", "preparar_banco_demo",
-    "preparar_financeiro_demo",
+    "preparar_financeiro_demo", "escrever_conversa_gama",
 ]
 
 
@@ -42,10 +42,24 @@ def criar_modelo(temperature: float = 0, modelo: str = MODELO_PADRAO):
                       max_retries=0, timeout=45)
 
 
-def preparar_banco_demo(caminho: Path, com_indice: bool = False) -> int:
+def escrever_conversa_gama(pasta: Path, dia) -> Path:
+    """Mensagens fictícias com data FUTURA (a conversa do bloco 1 é de 11/2026 e já passou).
+
+    A segunda corrige a primeira: é a dúvida real que Fontes devolve a Registros no cenário A2A.
+    """
+    arquivo = Path(pasta) / "conversa_gama.txt"
+    arquivo.write_text(
+        f"[10/11/2026, 09:00:00] Ana: Visita Gama combinada para {dia:%d/%m/%Y} às 15h, duração de uma hora.\n"
+        f"[10/11/2026, 09:05:00] Bruno: Correção: o Gama pediu para a visita de {dia:%d/%m/%Y} às 16h, não mais cedo.\n",
+        encoding="utf-8")
+    return arquivo
+
+
+def preparar_banco_demo(caminho: Path, com_indice: bool = False, conversa_extra: Path | None = None) -> int:
     """Mesmo cenário da avaliação do bloco 1: empresa demo, cliente Alfa e conversa fictícia.
 
-    Devolve o id do corpus. `com_indice=True` prepara o índice FAISS (chama a API de embeddings).
+    Devolve o id do corpus. `com_indice=True` prepara o índice FAISS e, se houver SUPABASE_DB_URL, também o do
+    Supabase (chama a API de embeddings).
     """
     ctx = Contexto("demo", "ana")
     with Banco(caminho) as banco:
@@ -54,6 +68,10 @@ def preparar_banco_demo(caminho: Path, com_indice: bool = False) -> int:
             Agenda(banco).cadastrar_cliente(ctx, "Alfa Serviços", "PF")
         corpus = banco.selecionar_corpus(ctx, "Demonstração fictícia")
         banco.importar(ctx, corpus, CONVERSA_FICTICIA)
+        if conversa_extra:
+            banco.importar(ctx, corpus, conversa_extra)
+            if not Agenda(banco).buscar_cliente(ctx, "Gama"):
+                Agenda(banco).cadastrar_cliente(ctx, "Gama Suporte", "PF")
         if com_indice:
             from langchain_openai import OpenAIEmbeddings
             from secretaria.indice_fontes import IndiceFontes, pasta_indice_do_banco
@@ -61,6 +79,12 @@ def preparar_banco_demo(caminho: Path, com_indice: bool = False) -> int:
                                           max_retries=0, timeout=45)
             IndiceFontes(banco, pasta_indice_do_banco(banco)).preparar(
                 ctx, corpus, embeddings, "text-embedding-3-small")
+            from .vetores import IndicePGVector, obter_url_supabase
+            if url := obter_url_supabase():  # sem a URL, fica só o FAISS local (alternativa sem credenciais)
+                try:
+                    IndicePGVector(banco, url).preparar(ctx, corpus, embeddings)
+                except Exception as erro:  # noqa: BLE001 - a demo segue com o FAISS; a busca avisa a troca
+                    print(f"[aviso] Supabase não preparado ({type(erro).__name__}); usando só o índice local.")
     return corpus
 
 
