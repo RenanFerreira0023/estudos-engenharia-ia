@@ -39,6 +39,20 @@ MARCAS = {
         ((1381, 118, 1534, 870), AMARELO, "embedding (1536 dim.)", "abaixo"),
         ((588, 882, 668, 906), VERDE, "40 mensagens", "acima"),
     ]),
+    "30c.png": ("print7.png", [
+        ((77, 160, 587, 670), VERDE, "o grafo da v2, desenhado a partir do código", "abaixo"),
+        ((847, 210, 1122, 382), AMARELO, "consenso → supervisor → especialista (Financeiro)", "abaixo"),
+        ((882, 733, 1627, 840), VERDE, "resposta com as duas fontes", "acima"),
+    ]),
+    "31c.png": ("print8.png", [
+        ((396, 434, 505, 465), VERMELHO, "parou aqui", "abaixo"),
+        ((857, 470, 1638, 810), VERMELHO, "INTERRUPT: proposta das 14h esperando decisão", "acima"),
+        ((857, 820, 1638, 935), VERDE, "a pessoa decide: aprovar, editar ou rejeitar", "acima"),
+    ]),
+    "34c.png": ("print9.png", [
+        ((404, 499, 497, 529), VERDE, "gravar só depois do Resume", "abaixo"),
+        ((888, 813, 1517, 862), VERDE, "Gravado", "acima"),
+    ]),
     "21.png": ("print4.png", [
         ((42, 200, 398, 500), VERDE, "entrada (router) → supervisor → agente_fontes", "abaixo"),
         ((439, 142, 1240, 172), VERDE, "todas as notas 1,00", "abaixo"),

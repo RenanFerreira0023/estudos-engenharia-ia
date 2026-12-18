@@ -21,6 +21,18 @@ def descrever(p: dict) -> str:
     return f"cadastro de {p['razao_social']} (CNPJ {p['cnpj']})"
 
 
+def ler_decisao(valor):
+    """O Studio pode devolver a decisão como TEXTO com JSON dentro. Só converte se for um JSON de objeto; o resto
+    segue como veio e cai em "decisão inválida" no validar_decisao."""
+    if isinstance(valor, str):
+        try:
+            convertido = json.loads(valor)
+        except ValueError:
+            return valor
+        return convertido if isinstance(convertido, dict) else valor
+    return valor
+
+
 def validar_decisao(decisao, usuario: str) -> tuple[str, str]:
     """(ação, aviso). Qualquer coisa fora do contrato vira rejeição: na dúvida, nada é gravado."""
     if not isinstance(decisao, dict) or decisao.get("acao") not in ("aprovar", "editar", "rejeitar"):
@@ -49,6 +61,10 @@ def gravar_propostas(caminho_banco, ctx, propostas: list[dict], decisao: dict) -
     with Banco(caminho_banco) as banco:
         agenda = Agenda(banco)
         for p in propostas:
+            if p["tipo"] == "visita" and decisao["acao"] == "editar":
+                # Se a edição for recusada (conflito, data passada), o aviso precisa citar o horário EDITADO,
+                # não o original: achado ao repetir a edição no LangGraph Studio (17/12).
+                p = {**p, "inicio": decisao["inicio"], "fim": decisao["fim"]}
             try:
                 if p["tipo"] == "visita":
                     if decisao["acao"] == "editar":

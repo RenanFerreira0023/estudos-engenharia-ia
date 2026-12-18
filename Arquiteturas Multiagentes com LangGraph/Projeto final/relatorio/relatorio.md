@@ -207,6 +207,14 @@ sobrevive a reinícios. Teste por HTTP (log de 17/12): saldo, proposta pausada, 
 pendente, aprovação, Carla bloqueada, usuário inexistente recusado com 422 antes do grafo e cliente
 `RemoteRunnable`. O LangServe 0.3.3 rodou com o LangChain 1.x sem conflito.
 
+**LangGraph Platform em modo local (LangGraph Studio).** O mesmo grafo também roda com `langgraph dev`
+(`langgraph.json` + `studio_grafo.py`), num ambiente separado (`.venv-studio`), para não alterar as versões que o
+LangServe usa. Ali o servidor do LangGraph cuida de **assistants** (um por usuário: `secretaria_ana` e
+`secretaria_carla`), **threads** e **runs**, e o Studio mostra o grafo executando, o estado de cada nó e a pausa de
+aprovação, retomada com `{"acao": "editar", ...}`. Testado pelo SDK (log de 17/12): pausa às 14h, edição gravada às
+15h e Carla bloqueada. Repetir a edição no mesmo banco revelou um defeito pequeno: quando a edição era recusada por
+conflito, o aviso citava o horário original; corrigido para citar o horário editado.
+
 **Supabase + pgvector (`vetores.py`).** A busca semântica do Fontes saiu do FAISS local para a tabela
 `fontes_vetores` no Supabase. Três decisões:
 
@@ -432,7 +440,9 @@ regras exatas ficaram ao lado dele.
   Melhoria: um caso no dataset para cada intenção, e um avaliador de rota em todo deploy.
 - **Pesos do consenso fixos e escolhidos à mão** (0,8 e 0,2). Funcionam para pagamentos; outros conflitos (horários,
   por exemplo) não passam pelo consenso.
-- **Sem autenticação real na API** e sem limite de requisições.
+- **Sem autenticação real na API** e sem limite de requisições. Por isso a API ficou **pronta para implantação, mas não
+  pública**: um endereço aberto usaria a chave da OpenAI de quem hospeda. Para publicar (Render ou Hugging Face Spaces,
+  no plano grátis), faltariam um token de acesso, um limite de pedidos e um teto de gasto na OpenAI.
 - **Blackboard e conferência incremental** ficaram de fora: o estado compartilhado não é um Blackboard, e o texto não
   afirma que é.
 - **CrewAI comparado em um componente só**, o Fontes, sem gravação e sem pausa humana.
@@ -454,6 +464,7 @@ Logs em [evidencias/](../evidencias/):
 | `v2_regressao_regra_visita_17-12.log` | Regressão depois da correção do router |
 | `v2_supabase_17-12.log` | Supabase × FAISS, RLS, Carla, queda do Supabase e grafo completo |
 | `v2_api_langserve_17-12.log` | A API por HTTP, com a aprovação humana |
+| `v2_langgraph_studio_17-12.log` | `langgraph dev`: assistants por usuário, pausa e edição pelo SDK |
 | `langgraph_x_crewai_17-12.log` | Fontes em dois frameworks |
 
 Prints (pasta `relatorio/prints/`):
@@ -470,6 +481,12 @@ Prints (pasta `relatorio/prints/`):
 
 [print 6: tabela fontes_vetores no Supabase: só IDs e vetores, sem coluna de texto]
 
+[print 7: LangGraph Studio, caso "segundo as mensagens": o grafo da v2 e a sequência real dos nós, com o consenso chamando o Financeiro]
+
+[print 8: LangGraph Studio, pedido de visita: o grafo parado em aprovacao (interrupt), com a proposta e o campo de decisão]
+
+[print 9: LangGraph Studio, depois do Resume: gravar e a resposta "Gravado"]
+
 ### Como reproduzir
 
 ```powershell
@@ -480,6 +497,7 @@ Prints (pasta `relatorio/prints/`):
 ..\..\.venv\Scripts\python.exe scripts\supabase_fontes.py           # Supabase + pgvector
 ..\..\.venv\Scripts\python.exe scripts\servidor_api.py              # API (LangServe)
 ..\..\.venv\Scripts\python.exe scripts\comparar_crewai.py           # LangGraph × CrewAI
+..\..\.venv-studio\Scripts\langgraph.exe dev                      # LangGraph Studio
 ```
 
 **Sem credenciais:** os testes rodam com modelos e ferramentas falsos (`modelo_falso.py`). Sem a

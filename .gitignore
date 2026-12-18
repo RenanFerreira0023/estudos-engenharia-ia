@@ -228,3 +228,4 @@ __marimo__/
 
 # ambiente separado do CrewAI (projeto final LangGraph)
 .venv-crewai/
+.venv-studio/

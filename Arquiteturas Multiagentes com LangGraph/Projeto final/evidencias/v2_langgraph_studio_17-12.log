@@ -1,0 +1,9 @@
+LangGraph Studio (langgraph dev) via SDK, 17/12/2026
+grafos: ['secretaria_ana', 'secretaria_carla']
+próximo nó: ['aprovacao'] | pausa: ['visita a Alfa Serviços em 15/01/2027, das 14:00 às 15:00, com ana, em Avenida Paulista, 1000, São Paulo/SP']
+depois da edição: Nada foi gravado. Não gravei visita a Alfa Serviços em 15/01/2027, das 14:00 às 15:00, com ana, em Avenida Paulista, 1000, São Paulo/SP: Atendente tem compromisso registrado nesse intervalo.
+carla: Seu perfil (atendente) não tem acesso a: financeiro (consultar).
+
+Observação: esta é a 3ª execução no mesmo banco. Na 1ª, a edição para 15h foi gravada. Nas seguintes, a visita das
+15h já existia e o sistema recusou com "compromisso registrado nesse intervalo" (correto), mas o aviso citava o
+horário ORIGINAL (14:00). Corrigido em gravacao.py: o aviso agora cita o horário editado (15:00 às 16:00).

@@ -1,0 +1,8 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "secretaria_ana": "./studio_grafo.py:secretaria_ana",
+    "secretaria_carla": "./studio_grafo.py:secretaria_carla"
+  },
+  "env": "../../.env"
+}

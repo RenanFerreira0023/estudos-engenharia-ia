@@ -37,7 +37,7 @@ from .equipe import (
     CITACAO, coletar_relatos_no_banco, conferir_recebimentos, reais, relatos_de_recebimento,
     remover_citacoes_sem_fonte)
 from .especialistas import criar_agent_tools, evidencias_para_auditoria, mural
-from .gravacao import descrever, gravar_propostas, propostas_pendentes, validar_decisao
+from .gravacao import descrever, gravar_propostas, ler_decisao, propostas_pendentes, validar_decisao
 from .resiliencia import mensagens_suspeitas, servicos_fora
 
 
@@ -50,6 +50,11 @@ class RespostaFinal(BaseModel):
     avisos: list[str] = Field(default_factory=list)
     auditoria: str = "não se aplica"
     precisa_humano: bool = False
+
+
+class EntradaSecretaria(TypedDict):
+    """O que quem usa manda: só a mensagem. O resto do estado é preenchido pelo grafo (e o Studio mostra 1 campo)."""
+    messages: Annotated[list[AnyMessage], add_messages]
 
 
 class EstadoSecretaria(TypedDict):
@@ -114,7 +119,8 @@ def construir_secretaria(caminho_banco, ctx, modelo=None, checkpointer=None, mod
     # ---------- nós ----------
     def entrada(state: EstadoSecretaria) -> dict:
         ultima = state["messages"][-1]
-        pedido = mascarar(ultima.content)
+        # O chat do LangGraph Studio manda o conteúdo em blocos ([{"type": "text", "text": ...}]), não como texto puro.
+        pedido = mascarar(ultima.text if isinstance(ultima.content, list) else ultima.content)
         limpa = HumanMessage(content=pedido, id=ultima.id)            # mesmo id: substitui a original no histórico
         intencao = interpretar(roteador, [*state["messages"][:-1], limpa], ctx.usuario_id)
         rotas = intencao.rotas if intencao.tipo == "pedido" else []
@@ -237,6 +243,7 @@ def construir_secretaria(caminho_banco, ctx, modelo=None, checkpointer=None, mod
             "propostas": [{"tipo": p["tipo"], "proposta_id": p["proposta_id"], "descricao": descrever(p)}
                           for p in propostas],
             "opcoes": ["aprovar", "rejeitar", "editar (inicio e fim em ISO, -03:00)"]})
+        decisao = ler_decisao(decisao)
         acao, aviso = validar_decisao(decisao, ctx.usuario_id)
         return {"decisao": {**(decisao if isinstance(decisao, dict) else {}), "acao": acao},
                 "avisos": state["avisos"] + ([aviso] if aviso else [])}
@@ -281,7 +288,7 @@ def construir_secretaria(caminho_banco, ctx, modelo=None, checkpointer=None, mod
             return "supervisor"
         return "aprovacao" if s["auditoria"]["aprovado"] and propostas_pendentes(s["achados"]) else "resposta"
 
-    b = StateGraph(EstadoSecretaria)
+    b = StateGraph(EstadoSecretaria, input_schema=EntradaSecretaria)
     for no in (entrada, supervisor, especialista, consenso, redigir, auditor, aprovacao, gravar, resposta):
         b.add_node(no.__name__, no)
     b.add_edge(START, "entrada")

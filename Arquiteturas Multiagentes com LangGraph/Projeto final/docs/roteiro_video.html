@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Roteiro do vídeo · Secretária IA multiagente</title>
+<style>
+  :root { --azul:#2563eb; --verde:#16a34a; --cinza:#6b7280; --fundo:#f8fafc; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: var(--fundo); color: #111; line-height: 1.5; }
+  header { position: sticky; top: 0; z-index: 10; background: #0f172a; color: #fff; padding: 10px 20px;
+           display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; flex: 1; }
+  #relogio { font: 700 28px Consolas, monospace; min-width: 110px; text-align: center; }
+  #relogio.alerta { color: #fbbf24; } #relogio.estourou { color: #f87171; }
+  header button { background: #334155; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-size: 14px; }
+  header button:hover { background: #475569; }
+  #barra { height: 5px; background: #1e293b; } #barra div { height: 100%; width: 0; background: var(--verde); transition: width .5s; }
+  main { max-width: 980px; margin: 0 auto; padding: 18px 20px 80px; }
+  .requisitos { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+  section { background: #fff; border: 1px solid #e5e7eb; border-left: 6px solid #cbd5e1; border-radius: 8px;
+            padding: 14px 18px; margin: 16px 0; transition: border-color .3s, box-shadow .3s; }
+  section.agora { border-left-color: var(--verde); box-shadow: 0 0 0 3px #bbf7d0; }
+  section.feito { opacity: .55; }
+  .topo { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .tempo { font: 700 14px Consolas, monospace; background: #0f172a; color: #fff; padding: 2px 8px; border-radius: 5px; }
+  h2 { font-size: 19px; margin: 0; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #dcfce7; color: #166534; }
+  .tela { font-size: 13px; color: var(--cinza); margin: 6px 0; }
+  .fala { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 8px 12px; margin: 8px 0; border-radius: 4px; font-size: 15.5px; }
+  .fala::before { content: "🎙 "; }
+  .cmd { display: flex; align-items: center; gap: 8px; background: #0f172a; color: #e2e8f0; border-radius: 6px;
+         padding: 8px 10px; margin: 8px 0; font: 13.5px Consolas, monospace; overflow-x: auto; }
+  .cmd code { flex: 1; white-space: pre; }
+  .cmd button, .copiar { background: var(--azul); color: #fff; border: 0; border-radius: 5px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+  .cmd button.ok, .copiar.ok { background: var(--verde); }
+  ul, ol { margin: 6px 0; padding-left: 22px; } li { margin: 3px 0; }
+  .campo { display: inline-flex; align-items: center; gap: 4px; background: #f1f5f9; border: 1px solid #cbd5e1;
+           border-radius: 5px; padding: 1px 4px 1px 8px; font: 13px Consolas, monospace; margin: 2px 0; }
+  .planob { background: #fef2f2; border: 1px dashed #f87171; border-radius: 6px; padding: 8px 12px; font-size: 14px; margin-top: 8px; }
+  .check li { list-style: none; margin-left: -20px; }
+  .check label { cursor: pointer; } .check input { margin-right: 8px; transform: scale(1.2); }
+  .check input:checked + span { text-decoration: line-through; color: var(--cinza); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; } td, th { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; }
+  th { background: #f1f5f9; }
+  .dica { font-size: 13px; color: var(--cinza); }
+  a { color: var(--azul); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Roteiro do vídeo · Secretária IA multiagente · até 10 min</h1>
+  <span id="relogio">00:00</span>
+  <button id="iniciar">▶ Iniciar</button>
+  <button id="zerar">↺ Zerar</button>
+  <button id="modo" title="Esconde checklist e plano B para gravar">🎥 Modo gravação</button>
+</header>
+<div id="barra"><div></div></div>
+
+<main>
+<div class="requisitos">
+  <b>O vídeo precisa mostrar:</b> ① delegação real (router/supervisor → especialista → resultado composto) ·
+  ② um mecanismo de confiabilidade funcionando · ③ pelo menos um trace explicado no LangSmith · ④ webcam ligada o tempo todo.
+  <br><span class="dica">As falas são sugestões: fale com as suas palavras, não leia. O bloco atual fica destacado em verde conforme o cronômetro.</span>
+</div>
+
+<section class="preparo" id="checklist">
+  <div class="topo"><h2>✅ Antes de gravar</h2><span class="dica">(fica salvo neste navegador)</span></div>
+  <ul class="check">
+    <li><label><input type="checkbox"><span>Fechar abas pessoais; <b>não abrir o .env</b> durante a gravação</span></label></li>
+    <li><label><input type="checkbox"><span>Terminal na pasta <code>Projeto final</code>, com fonte grande (Ctrl + roda do mouse)</span></label></li>
+    <li><label><input type="checkbox"><span>Servidor da API ligado num 2º terminal:</span></label>
+      <div class="cmd"><code>..\..\.venv\Scripts\python.exe scripts\servidor_api.py</code><button>copiar</button></div></li>
+    <li><label><input type="checkbox"><span>Se for usar o <b>Studio</b>: apagar a pasta <code>execucao\studio</code> antes de subir o <code>langgraph dev</code> (banco limpo; senão a visita das 15h de um teste anterior dá conflito)</span></label></li>
+    <li><label><input type="checkbox"><span><b>Studio ligado</b> (3º terminal) e aberto em <b>secretaria_ana</b>, aba <b>Graph</b>:</span></label>
+      <div class="cmd"><code>..\..\.venv-studio\Scripts\langgraph.exe dev</code><button>copiar</button></div></li>
+    <li><label><input type="checkbox"><span>Aba 1: <a href="fluxo_construido.html" target="_blank">fluxo_construido.html</a></span></label></li>
+    <li><label><input type="checkbox"><span>Aba 2: LangSmith → Datasets &amp; Experiments → <b>secretaria-v1-v2-projeto-final</b> (comparação v1 × v2)</span></label></li>
+    <li><label><input type="checkbox"><span>Aba 3: trace da <b>v1</b> no caso "Segundo as mensagens" (o do print 3)</span></label></li>
+    <li><label><input type="checkbox"><span>Aba 4: trace da <b>v2</b> no mesmo caso (o do print 4)</span></label></li>
+    <li><label><input type="checkbox"><span>Aba 5: <a href="http://localhost:8000/secretaria/perguntar/playground/" target="_blank">playground perguntar</a></span></label></li>
+    <li><label><input type="checkbox"><span>Aba 6: <a href="http://localhost:8000/secretaria/decidir/playground/" target="_blank">playground decidir</a></span></label></li>
+    <li><label><input type="checkbox"><span>Rodar o cenário 3 uma vez antes, para testar a chave e a internet</span></label></li>
+    <li><label><input type="checkbox"><span>Webcam, microfone e gravador (Loom/OBS) testados</span></label></li>
+  </ul>
+</section>
+
+<section data-ini="0" data-fim="45">
+  <div class="topo"><span class="tempo">0:00 – 0:45</span><h2>Abertura e problema</h2></div>
+  <p class="tela">📺 Tela: webcam em destaque, ou a 1ª página do relatório.</p>
+  <p class="fala">Eu sou o Renan. Este é o projeto final de Arquiteturas Multiagentes. Continuei a Secretária IA do bloco
+  anterior: ela lê a conversa do grupo de uma pequena empresa e responde sobre agenda, clientes e pagamentos. O problema que
+  justificou vários agentes é este: <b>a conversa e o banco discordam</b>. No grupo, alguém diz que o cliente pagou
+  R$ 5.000, mas só R$ 3.000 foram confirmados no financeiro. Um agente só lia uma das fontes e respondia com segurança.</p>
+</section>
+
+<section data-ini="45" data-fim="120">
+  <div class="topo"><span class="tempo">0:45 – 2:00</span><h2>O desenho</h2></div>
+  <p class="tela">📺 Tela: aba 1, <code>fluxo_construido.html</code>, no grafo. Aponte com o mouse de cima para baixo.</p>
+  <p class="fala">Na <b>entrada</b>, um LLM lê o pedido e escolhe a rota: isso é o <b>Agent Router</b>. Mas quem decide se a
+  pessoa <b>pode</b> usar a rota é uma tabela em Python. O <b>supervisor</b> executa a fila em Python e chama três especialistas,
+  cada um um subgrafo ReAct embrulhado como <b>AgentTool</b>: Fontes, que lê a conversa; Registros, que cuida da agenda;
+  Financeiro, que lê o banco. Quando eles divergem, o <b>consenso ponderado</b> decide pelo peso da fonte. Depois, um
+  <b>auditor</b> de outro modelo confere a resposta e, se houver algo para gravar, o grafo <b>para e espera uma pessoa</b>.</p>
+  <p class="fala">As cores: azul é Python, amarelo é LLM, vermelho é pessoa.</p>
+</section>
+
+<section data-ini="120" data-fim="225">
+  <div class="topo"><span class="tempo">2:00 – 3:45</span><h2>Delegação real · LangGraph Studio</h2><span class="tag">requisito ①</span></div>
+  <p class="tela">📺 Tela: Studio, aba <b>Graph</b>, grafo <b>secretaria_ana</b> (ver checklist). Thread nova.</p>
+  <ol>
+    <li>Em <b>Input</b>, clique em <b>+ Message</b> e cole:
+      <span class="campo"><span class="txt">Segundo as mensagens, quanto o projeto Alfa já pagou?</span><button class="copiar">copiar</button></span></li>
+    <li>Clique em <b>Submit</b> e mostre os nós acendendo no desenho.</li>
+  </ol>
+  <p class="fala">Isto é o LangGraph Studio, que o professor mostrou na aula de 7/12. O grafo que aparece aqui é o do meu
+  código. Vejam a ordem: a <b>entrada</b> escolheu o <b>Fontes</b>, porque o pedido fala das mensagens. Depois o
+  <b>consenso</b> percebeu que havia relato de pagamento sem conferência e mandou o supervisor chamar o <b>Financeiro</b>.
+  Ninguém pediu isso: foi a regra do consenso.</p>
+  <p>Na direita, abra (setinha ›) o <b>consenso</b> para mostrar os votos, depois a <b>resposta</b>.</p>
+  <p class="fala">A conversa relata R$ 5.000; o financeiro confirma R$ 3.000. Os pesos são 0,8 para o financeiro e 0,2
+  para a conversa, com limiar de 0,6: a conversa sozinha nunca vence. A coordenação mudou o resultado: sem o Financeiro,
+  a resposta seria R$ 5.000.</p>
+  <div class="planob preparo">🛟 <b>Plano B (terminal):</b>
+    <div class="cmd"><code>..\..\.venv\Scripts\python.exe scripts\v2_cenarios.py --caso 3</code><button>copiar</button></div>
+    Ou o log pronto: <code>evidencias/v2_rodada9_14-12.log</code>, procure <code>c03-divergencia</code>.</div>
+</section>
+
+<section data-ini="225" data-fim="345">
+  <div class="topo"><span class="tempo">3:45 – 5:45</span><h2>Pausa humana · LangGraph Studio</h2><span class="tag">requisito ②</span></div>
+  <p class="tela">📺 Tela: Studio, mesmo grafo, <b>thread nova</b>.</p>
+  <ol>
+    <li><b>+ Message</b> e cole:
+      <span class="campo"><span class="txt">Agende uma visita presencial ao cliente Alfa em 15/01/2027, das 14h às 15h, no CEP 01310-100, número 1000.</span><button class="copiar">copiar</button></span></li>
+    <li><b>Submit</b>. O grafo para em <b>aprovacao</b>, e a direita mostra o <b>INTERRUPT</b> com a proposta.</li>
+  </ol>
+  <p class="fala">O grafo parou no <code>interrupt</code>. Nada foi gravado ainda. A proposta mostra exatamente o que vai
+  para o banco: dia, hora em Brasília e endereço. As opções são aprovar, rejeitar ou editar.</p>
+  <ol start="3">
+    <li>Na caixa <b>"Provide a value to resume execution"</b>, <b>apague as aspas</b> e cole:
+      <span class="campo"><span class="txt">{"acao": "editar", "inicio": "2027-01-15T15:00:00-03:00", "fim": "2027-01-15T16:00:00-03:00"}</span><button class="copiar">copiar</button></span></li>
+    <li>Clique em <b>Resume</b>. Os nós <b>gravar → resposta</b> acendem, e a resposta diz <b>"Gravado: … das 15:00 às 16:00"</b>.</li>
+  </ol>
+  <p class="fala">Eu troquei 14h por 15h, e só então o grafo continuou e gravou. Isso é interrupt, authorize e resume.
+  A conversa fica num checkpoint: se o servidor reiniciar no meio, a pausa continua lá. E se a decisão vier num formato
+  que o sistema não entende, ele não adivinha: rejeita e não grava nada.</p>
+  <p class="dica">Regravando? Use uma thread nova e outro horário (ex.: 16h → 17h), ou apague <code>execucao\studio</code> e
+  reinicie o Studio: a visita das 15h já gravada daria conflito de agenda (o que também é um guardrail funcionando).</p>
+  <div class="planob preparo">🛟 <b>Plano B (playground da API):</b> abas 5 e 6 do checklist, com
+  <span class="campo">usuario: ana</span> <span class="campo">sessao: video</span> e <span class="campo">acao: editar</span>.
+  Ou, no terminal, <code>scripts\v2_cenarios.py --caso 2</code> (aí a decisão é feita pelo script: diga isso).</div>
+</section>
+
+<section data-ini="345" data-fim="480">
+  <div class="topo"><span class="tempo">5:45 – 8:00</span><h2>O trace do erro real · LangSmith</h2><span class="tag">requisito ③</span></div>
+  <p class="tela">📺 Tela: abas 2, 3 e 4.</p>
+  <ol>
+    <li><b>Aba 2, comparação v1 × v2:</b>
+      <p class="fala">Avaliei a versão anterior e a nova no mesmo dataset de 7 casos, 2 vezes cada, em três granularidades:
+      a resposta, o primeiro passo e a trajetória. A v2 tirou 1,00 em tudo; a v1, entre 0,64 e 0,86.</p></li>
+    <li><b>Clique no experimento da v1 → linha "Segundo as mensagens":</b>
+      <p class="fala">Aqui está o mais interessante: a v1 acertou a <b>resposta</b>, mas errou o <b>primeiro passo</b> e a
+      <b>trajetória</b>. Só a nota da resposta esconderia o erro.</p></li>
+    <li><b>Aba 3, trace da v1</b> → abra o <code>supervisor</code>:
+      <p class="fala">O supervisor da v1 é um LLM que decide a cada passo. Mesmo com uma regra no prompt dizendo "se o pedido
+      fala das mensagens, comece pelo Fontes", ele foi direto ao Financeiro.</p></li>
+    <li><b>Aba 4, trace da v2:</b>
+      <p class="fala">Na v2, o LLM escolhe a rota uma vez só, na entrada, e a ordem é código. A trajetória ficou certa nas duas
+      repetições. Esse foi o erro real que guiou o redesenho.</p></li>
+  </ol>
+  <p class="dica">Se sobrar tempo: o 2º erro real, a "próxima visita" que ia para o Fontes e respondia com uma data passada,
+  encontrado pela API e corrigido com uma regra no router.</p>
+</section>
+
+<section data-ini="480" data-fim="555">
+  <div class="topo"><span class="tempo">8:00 – 9:15</span><h2>Produção e comparação de frameworks</h2></div>
+  <p class="tela">📺 Tela: relatório (seções 2.4 e 2.5) ou as figuras 5 e 6.</p>
+  <p class="fala">A busca semântica do Fontes está no <b>Supabase com pgvector</b>. Lá ficam só IDs e vetores, sem o texto
+  das mensagens, e com RLS ligado. A API está em <b>LangServe</b>, pronta para implantação; não deixei pública porque usaria a
+  minha chave da OpenAI. E refiz o agente Fontes em <b>CrewAI</b>: os dois acertaram 10 de 10, mas o CrewAI gastou cerca de
+  60% mais tokens e o dobro do tempo, e não tem pausa humana no meio. Por isso o sistema ficou no LangGraph.</p>
+</section>
+
+<section data-ini="555" data-fim="600">
+  <div class="topo"><span class="tempo">9:15 – 10:00</span><h2>Fechamento</h2></div>
+  <p class="tela">📺 Tela: webcam.</p>
+  <p class="fala">O que eu aprendi: toda vez que eu deixei o LLM decidir algo que tinha resposta certa — a ordem, a hora, o
+  acesso —, ele errou em algum momento. O que funcionou foi tirar essas decisões do LLM e colocar em código ou numa pessoa.
+  Os limites que ficaram: o dataset é pequeno, os pesos do consenso foram escolhidos à mão e a API não tem autenticação real.
+  Obrigado.</p>
+</section>
+
+<section class="preparo">
+  <div class="topo"><h2>🛟 Se der errado na hora</h2></div>
+  <table>
+    <tr><th>Problema</th><th>O que fazer</th></tr>
+    <tr><td>Cenário demorou ou deu erro de API</td><td>Mostrar o log pronto em <code>evidencias/v2_rodada9_14-12.log</code> e dizer que é a execução de 14/12</td></tr>
+    <tr><td>Playground não abre</td><td>Conferir se o servidor está ligado; senão, plano B do cenário 2</td></tr>
+    <tr><td>Passou de 10 min</td><td>Cortar o "se sobrar tempo" do trace e encurtar o bloco 8:00</td></tr>
+  </table>
+</section>
+</main>
+
+<script>
+  // copiar comandos e campos
+  document.querySelectorAll(".cmd button, .copiar").forEach(b => b.addEventListener("click", () => {
+    const alvo = b.classList.contains("copiar") ? b.parentElement.querySelector(".txt") : b.parentElement.querySelector("code");
+    navigator.clipboard.writeText(alvo.innerText.trim()).then(() => {
+      const t = b.textContent; b.textContent = "copiado ✓"; b.classList.add("ok");
+      setTimeout(() => { b.textContent = t; b.classList.remove("ok"); }, 1200);
+    });
+  }));
+
+  // checklist salvo no navegador
+  const caixas = document.querySelectorAll("#checklist input");
+  const salvo = JSON.parse(localStorage.getItem("roteiro-check") || "[]");
+  caixas.forEach((c, i) => { c.checked = !!salvo[i]; c.addEventListener("change", () =>
+    localStorage.setItem("roteiro-check", JSON.stringify([...caixas].map(x => x.checked)))); });
+
+  // cronômetro + bloco atual
+  const relogio = document.getElementById("relogio"), barra = document.querySelector("#barra div");
+  const blocos = [...document.querySelectorAll("section[data-ini]")];
+  let inicio = null, acumulado = 0, timer = null;
+  const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+  function atualizar() {
+    const s = acumulado + (inicio ? (Date.now() - inicio) / 1000 : 0);
+    relogio.textContent = fmt(s);
+    relogio.className = s >= 600 ? "estourou" : s >= 540 ? "alerta" : "";
+    barra.style.width = Math.min(100, s / 6) + "%";
+    let atual = null;
+    blocos.forEach(b => {
+      const ini = +b.dataset.ini, fim = +b.dataset.fim;
+      b.classList.toggle("agora", s >= ini && s < fim && (inicio || acumulado));
+      b.classList.toggle("feito", s >= fim);
+      if (s >= ini && s < fim) atual = b;
+    });
+    if (inicio && atual && atual !== window._ultimo) { atual.scrollIntoView({ behavior: "smooth", block: "start" }); window._ultimo = atual; }
+  }
+  document.getElementById("iniciar").addEventListener("click", e => {
+    if (inicio) { acumulado += (Date.now() - inicio) / 1000; inicio = null; clearInterval(timer); e.target.textContent = "▶ Continuar"; }
+    else { inicio = Date.now(); timer = setInterval(atualizar, 250); e.target.textContent = "⏸ Pausar"; }
+    atualizar();
+  });
+  document.getElementById("zerar").addEventListener("click", () => {
+    inicio = null; acumulado = 0; clearInterval(timer); window._ultimo = null;
+    document.getElementById("iniciar").textContent = "▶ Iniciar"; atualizar(); window.scrollTo(0, 0);
+  });
+  document.getElementById("modo").addEventListener("click", e => {
+    const esconder = !document.body.dataset.gravando;
+    document.body.dataset.gravando = esconder ? "1" : "";
+    document.querySelectorAll(".preparo").forEach(el => el.style.display = esconder ? "none" : "");
+    e.target.textContent = esconder ? "📋 Mostrar tudo" : "🎥 Modo gravação";
+  });
+  atualizar();
+</script>
+</body>
+</html>
