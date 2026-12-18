@@ -1,0 +1,43 @@
+Saúde: {'status': 'ok', 'usuarios': ['ana', 'bruno', 'carla'], 'grafos_carregados': []}
+
+1) Ana: saldo do Alfa
+  HTTP 200
+  situação: respondido
+    ... Pedido entendido: financeiro
+    ... Financeiro trabalhando...
+    ... Escrevendo a resposta...
+    ... Auditando a resposta...
+  resposta: O saldo do projeto Alfa é R$ 7.000,00.
+
+2) Ana: agendar visita
+  HTTP 200
+  situação: aguardando_decisao
+    ... Pedido entendido: registros
+    ... Registros trabalhando...
+    ... Escrevendo a resposta...
+    ... Auditando a resposta...
+  pergunta: Posso gravar?
+    - visita a Alfa Serviços em 14/01/2027, das 14:00 às 15:00, com ana, em Avenida Paulista, 1000, São Paulo/SP
+
+3) Ana: pergunta nova sem decidir
+  HTTP 200
+  situação: aguardando_decisao
+  pergunta: Antes do novo pedido, decida a proposta que está esperando: aprovar, editar ou rejeitar?
+    - visita a Alfa Serviços em 14/01/2027, das 14:00 às 15:00, com ana, em Avenida Paulista, 1000, São Paulo/SP
+
+4) Ana: aprova
+  HTTP 200
+  situação: respondido
+  resposta: Gravado: visita a Alfa Serviços em 14/01/2027, das 14:00 às 15:00, com ana, em Avenida Paulista, 1000, São Paulo/SP.
+
+5) Carla: saldo do Alfa
+  HTTP 200
+  situação: respondido
+    ... Pedido entendido: pedido
+  resposta: Seu perfil (atendente) não tem acesso a: financeiro (consultar).
+
+6) Usuário inexistente
+  HTTP 422
+   {"detail": [{"type": "literal_error", "loc": ["usuario"], "msg": "Input should be 'ana', 'bruno' or 'carla'", "input": "mallory", "ctx": {"expected": "'ana', 'bruno' or 'carla'"}, "url": "https://errors.pydantic.dev/2.14/v/literal_error"}]}
+
+7) RemoteRunnable (cliente LangServe): A próxima visita com o Alfa está confirmada para 10/11/2026, das 14h às 15h, com Ana como atendente. O endereço ainda será informado (M0008).

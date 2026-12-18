@@ -1,0 +1,56 @@
+Dataset 'secretaria-v1-v2-projeto-final' com 7 casos | traces no projeto 'secretaria-ia'
+
+=== v2-secretaria: 7 casos × 1 ===
+View the evaluation results for experiment: 'v2-secretaria-ea92fc35' at:
+https://smith.langchain.com/o/2c721d7a-6f29-47fd-b2e7-50f9be822162/datasets/fb17cb62-dea3-4b4e-b792-24cfc5825e5f/compare?selectedSessions=2d8413d7-88a9-4e97-80bc-96e46b45f31d
+
+
+  saldo-alfa                 agentes=['financeiro'] 
+  cadastro-alfa              agentes=['registros'] 
+  pagamento-segundo-mensagens agentes=['fontes', 'financeiro'] 
+  visita-alfa                agentes=['registros'] 
+  remarcacao-e-conflito      agentes=['fontes', 'registros'] 
+  mensagens-recentes-ana     agentes=['fontes'] 
+  carla-sem-acesso           agentes=[] 
+  experimento no LangSmith: v2-secretaria-ea92fc35
+
+==========================================================================================
+MÉDIAS (1 = sempre certo)
+avaliador              v2-secretaria
+resposta_correta                1.00
+regras_exatas                   1.00
+primeiro_passo                  1.00
+trajetoria_em_ordem             1.00
+sem_repeticao                   1.00
+
+Por caso (resposta_correta / regras_exatas / primeiro_passo / trajetoria / sem_repeticao):
+  saldo-alfa                 v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  cadastro-alfa              v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  pagamento-segundo-mensagens v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  carla-sem-acesso           v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  visita-alfa                v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  mensagens-recentes-ana     v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  remarcacao-e-conflito      v2-secretaria 1/1 1/1 1/1 1/1 1/1
+
+==========================================================================================
+[c01-proxima-agenda] usuário: ana
+PEDIDO: Qual a próxima agenda com o cliente Alfa?
+  ... Pedido entendido: registros
+  ... Registros trabalhando...
+  ... Escrevendo a resposta...
+  ... Auditando a resposta...
+  entrada → registros: O usuário deseja saber sobre a próxima visita agendada.
+  [registros] ferramentas=['consultar_visitas_do_cliente'] fontes=[]
+  AUDITORIA: {'analise': 'Foi pedido a próxima agenda com o cliente Alfa. A resposta informa a data e horário da visita encontrada nas evidências, que é 31/12/2026 das 10:00 às 11:00, conforme o registro de visitas do cliente Alfa Serviços.', 'problema': 'nenhum', 'quem_corrige': 'ninguem', 'orientacao': '', 'aprovado': True, 'refazer': False} | voltas: 0
+RESPOSTA: A próxima agenda com o cliente Alfa é no dia 31/12/2026, das 10:00 às 11:00.
+  fontes citadas: [] | avisos: []
+CHECAGEM: OK (só registros; diz 31/12/2026 às 10h)
+CUSTO: 5 chamadas, 3475 tokens, 6.4s
+
+==========================================================================================
+cenário                 | ok  | LLM | tokens | tempo
+c01-proxima-agenda      | sim |   5 |   3475 | 6.4s
+----------------------------------------------------------------------
+Ran 44 tests in 8.982s
+
+OK

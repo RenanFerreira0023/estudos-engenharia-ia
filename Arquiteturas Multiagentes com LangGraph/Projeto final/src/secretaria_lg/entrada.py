@@ -65,6 +65,8 @@ Regras:
 - Visita com horário "combinado na conversa" continua UMA rota de registros: ele mesmo pergunta a fontes.
 - Se o pedido pergunta o que as mensagens dizem, fontes vem primeiro, mesmo que o assunto seja dinheiro.
 - Saldo ou pagamento sem citar a conversa: só financeiro.
+- Visita ou agenda MARCADA (próxima visita, o que tenho na agenda, quando é a visita) é registros: a agenda gravada é a
+  fonte da verdade. Só vai para fontes se o pedido citar a conversa ou as mensagens ("o que foi combinado na conversa").
 - Se um especialista depende do outro, ponha antes quem tem o dado.
 - A instrução leva todos os dados do pedido e só eles. Resolva "ele", "também" e "esse" pela conversa.
 - Não preencha dado que falta. Se o horário não foi dito, escreva "horário não informado" ou "horário combinado na
