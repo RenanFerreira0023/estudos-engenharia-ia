@@ -38,16 +38,16 @@ Rubrica oficial: ✅ pronto · 🔧 código das aulas, falta adaptar · 🆕 có
 | 4 | LangSmith | ✅ v2 (`scripts/avaliar_langsmith.py`) |
 | 4 | Supabase com PGVector | ✅ v2 (`vetores.py`, `scripts/supabase_fontes.py`) |
 | 4 | Dataset e avaliadores multiagente | ✅ v1 × v2 |
-| 4 | Resposta, passo e trajetória | 🔧 aula 07-12 |
-| 4 | Erro real diagnosticado e corrigido com tracing | 🔧 falta o trace |
+| 4 | Resposta, passo e trajetória | ✅ `avaliar_langsmith.py` |
+| 4 | Erro real diagnosticado e corrigido com tracing | ✅ v1 pula fontes (experimento v1 no LangSmith) e visita→fontes (corrigido 17/12) |
 | 5 | Nomear o padrão de cada mecanismo | ✍️ |
 | 5 | Reconstruir uma parte para corresponder ao padrão | ✅ v2 |
 | 5 | Consenso ponderado | ✅ v2 |
 | 5 | Auditor ou watchdog | ✅ v2 |
 | 5 | Redesenho hierárquico com AgentTool | ✅ v2 |
-| 5 | Um componente em dois frameworks | 🆕 |
+| 5 | Um componente em dois frameworks | ✅ Fontes em CrewAI (`crewai_fontes/`) |
 
-**Total: 22 prontos · 1 com código pronto e texto pendente · 3 da produção e do CrewAI · 3 só de texto.** Nos 4 prontos da seção 2, falta o documento e uma
+**Total: 25 prontos · 1 com código pronto e texto pendente · 3 só de texto. Todo o código da rubrica está feito.** Nos 4 prontos da seção 2, falta o documento e uma
 segunda rodada real para confirmar.
 
 ### A v2 por arquivo (`src/secretaria_lg/`)
@@ -98,7 +98,7 @@ Grafo principal, A2A, double-texting, guardrails, CEP fora do ar e consenso. Fal
 - [x] Dataset de 7 casos, avaliadores de resposta, passo e trajetória (17/12).
 - [x] Supabase com PGVector no agente Fontes (17/12): só IDs e vetores no Supabase, texto fica no SQLite, RLS ligado, FAISS local como alternativa sem credenciais.
 - [x] API com LangServe (17/12): rotas perguntar e decidir, aprovação humana pela API, RemoteRunnable.
-- [ ] Agente Fontes refeito no CrewAI, em ambiente separado para não quebrar o atual.
+- [x] Fontes no CrewAI (17/12): 10/10 nos dois; CrewAI ~60% mais tokens e 2x mais lento.
 
 - [x] v1 × v2 no mesmo dataset (17/12): v2 1,00 em tudo; v1 erra "segundo as mensagens" 2/2.
 

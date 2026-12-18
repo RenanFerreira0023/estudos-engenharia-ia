@@ -225,3 +225,6 @@ __marimo__/
 
 # Banco/dados criados ao rodar a Secretária IA a partir da raiz do repositório (não publicar)
 /dados/
+
+# ambiente separado do CrewAI (projeto final LangGraph)
+.venv-crewai/
