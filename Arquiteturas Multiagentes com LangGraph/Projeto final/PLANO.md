@@ -25,29 +25,29 @@ Rubrica oficial: ✅ pronto · 🔧 código das aulas, falta adaptar · 🆕 có
 | 1 | Plan-and-Execute comparado com o ReAct | ✅ |
 | 2 | Supervisor com subgrafos | ✅ |
 | 2 | Padrão de workflow (hierárquico com trecho sequencial) | ✅ |
-| 2 | Comparar com outro orquestrador | ✍️ |
+| 2 | Comparar com outro orquestrador | ✅ relatório 2.2 |
 | 2 | Cooperação com memória compartilhada | ✅ |
 | 2 | Verificação cruzada que muda o resultado | ✅ |
 | 3 | A2A | ✅ v2 |
-| 3 | ACP se aplica? | ✍️ |
+| 3 | ACP se aplica? | ✅ relatório 2.3 |
 | 3 | Saída estruturada e streaming | ✅ v2 |
 | 3 | Checkpoint humano: interrupt, authorize, resume | ✅ v2 |
 | 3 | Double-texting | ✅ v2 |
-| 3 | Guardrails + riscos do próprio sistema | ✅ código na v2 · ✍️ falta a análise de riscos |
+| 3 | Guardrails + riscos do próprio sistema | ✅ relatório 2.3 e 4 |
 | 4 | Deploy com LangServe ou LangGraph Platform | ✅ LangServe (`api.py`, `scripts/servidor_api.py`) |
 | 4 | LangSmith | ✅ v2 (`scripts/avaliar_langsmith.py`) |
 | 4 | Supabase com PGVector | ✅ v2 (`vetores.py`, `scripts/supabase_fontes.py`) |
 | 4 | Dataset e avaliadores multiagente | ✅ v1 × v2 |
 | 4 | Resposta, passo e trajetória | ✅ `avaliar_langsmith.py` |
 | 4 | Erro real diagnosticado e corrigido com tracing | ✅ v1 pula fontes (experimento v1 no LangSmith) e visita→fontes (corrigido 17/12) |
-| 5 | Nomear o padrão de cada mecanismo | ✍️ |
+| 5 | Nomear o padrão de cada mecanismo | ✅ relatório 2.5 |
 | 5 | Reconstruir uma parte para corresponder ao padrão | ✅ v2 |
 | 5 | Consenso ponderado | ✅ v2 |
 | 5 | Auditor ou watchdog | ✅ v2 |
 | 5 | Redesenho hierárquico com AgentTool | ✅ v2 |
 | 5 | Um componente em dois frameworks | ✅ Fontes em CrewAI (`crewai_fontes/`) |
 
-**Total: 25 prontos · 1 com código pronto e texto pendente · 3 só de texto. Todo o código da rubrica está feito.** Nos 4 prontos da seção 2, falta o documento e uma
+**Total: 29/29 com código e texto (rascunho do relatório em `relatorio/relatorio.md`, 17/12).** Nos 4 prontos da seção 2, falta o documento e uma
 segunda rodada real para confirmar.
 
 ### A v2 por arquivo (`src/secretaria_lg/`)
