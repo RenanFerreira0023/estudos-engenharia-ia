@@ -35,9 +35,9 @@ Rubrica oficial: ✅ pronto · 🔧 código das aulas, falta adaptar · 🆕 có
 | 3 | Double-texting | ✅ v2 |
 | 3 | Guardrails + riscos do próprio sistema | ✅ código na v2 · ✍️ falta a análise de riscos |
 | 4 | Deploy com LangServe ou LangGraph Platform | 🆕 |
-| 4 | LangSmith | 🆕 |
+| 4 | LangSmith | ✅ v2 (`scripts/avaliar_langsmith.py`) |
 | 4 | Supabase com PGVector | ✅ v2 (`vetores.py`, `scripts/supabase_fontes.py`) |
-| 4 | Dataset e avaliadores multiagente | 🔧 aula 07-12 |
+| 4 | Dataset e avaliadores multiagente | ✅ v1 × v2 |
 | 4 | Resposta, passo e trajetória | 🔧 aula 07-12 |
 | 4 | Erro real diagnosticado e corrigido com tracing | 🔧 falta o trace |
 | 5 | Nomear o padrão de cada mecanismo | ✍️ |
@@ -47,7 +47,7 @@ Rubrica oficial: ✅ pronto · 🔧 código das aulas, falta adaptar · 🆕 có
 | 5 | Redesenho hierárquico com AgentTool | ✅ v2 |
 | 5 | Um componente em dois frameworks | 🆕 |
 
-**Total: 19 prontos · 1 com código pronto e texto pendente · 6 da produção e do CrewAI · 3 só de texto.** Nos 4 prontos da seção 2, falta o documento e uma
+**Total: 21 prontos · 1 com código pronto e texto pendente · 4 da produção e do CrewAI · 3 só de texto.** Nos 4 prontos da seção 2, falta o documento e uma
 segunda rodada real para confirmar.
 
 ### A v2 por arquivo (`src/secretaria_lg/`)
@@ -94,13 +94,13 @@ Cada bloco termina com testes sem API, uma rodada real salva em `evidencias/` e 
 Grafo principal, A2A, double-texting, guardrails, CEP fora do ar e consenso. Falta só escrever os documentos.
 
 ### Bloco 4 · Produção e avaliação
-- [ ] LangSmith ligado e um trace para o vídeo.
-- [ ] Dataset com os cenários e avaliação por resposta, passo e trajetória (código da aula 07-12).
+- [x] LangSmith ligado (17/12).
+- [x] Dataset de 7 casos, avaliadores de resposta, passo e trajetória (17/12).
 - [x] Supabase com PGVector no agente Fontes (17/12): só IDs e vetores no Supabase, texto fica no SQLite, RLS ligado, FAISS local como alternativa sem credenciais.
 - [ ] API com LangServe. Se não for compatível com o LangChain 1.x instalado, usar `langgraph dev`, que o enunciado também aceita.
 - [ ] Agente Fontes refeito no CrewAI, em ambiente separado para não quebrar o atual.
 
-- [ ] v1 × v2 no mesmo dataset: é a prova do redesenho e do erro real corrigido.
+- [x] v1 × v2 no mesmo dataset (17/12): v2 1,00 em tudo; v1 erra "segundo as mensagens" 2/2.
 
 **Opcionais:** Blackboard de hipóteses (cenário 12) e conferência incremental (cenário 7).
 

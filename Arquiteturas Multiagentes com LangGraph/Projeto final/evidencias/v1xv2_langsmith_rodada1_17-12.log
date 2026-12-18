@@ -1,0 +1,58 @@
+Dataset 'secretaria-v1-v2-projeto-final' com 7 casos | traces no projeto 'secretaria-ia'
+
+=== v1-equipe: 7 casos × 1 ===
+View the evaluation results for experiment: 'v1-equipe-61ea1960' at:
+https://smith.langchain.com/o/2c721d7a-6f29-47fd-b2e7-50f9be822162/datasets/9f0ebd2c-6f0f-46d2-9f6c-c619a526117c/compare?selectedSessions=4af579d7-5e3c-4ef5-ba17-0e6c5aa9b751
+
+
+  cadastro-alfa              agentes=['registros'] 
+  pagamento-segundo-mensagens agentes=['financeiro', 'coletar_relatos'] 
+      ✗ primeiro_passo: esperado ['fontes'], obtido ['financeiro']
+      ✗ trajetoria_em_ordem: esperado ['fontes', 'financeiro'], obtido ['financeiro', 'coletar_relatos']
+  carla-sem-acesso           agentes=['financeiro'] 
+      ✗ primeiro_passo: esperado nenhum, obtido ['financeiro']
+      ✗ trajetoria_em_ordem: esperado [], obtido ['financeiro']
+  remarcacao-e-conflito      agentes=['fontes', 'registros'] 
+      ✗ juiz: A resposta informa que a visita ao Alfa foi remarcada para 11/11/2026, mas indica o horário das 10h às 11h, enquanto a referência diz que é das 10h30 às 11h30. Portanto, há uma contradição no horário da visita remarcada.
+  saldo-alfa                 agentes=['financeiro'] 
+  mensagens-recentes-ana     agentes=[] 
+      ✗ regras_exatas: faltou 39; faltou 36; faltou 32
+      ✗ primeiro_passo: esperado ['fontes'], obtido nenhum
+      ✗ trajetoria_em_ordem: esperado ['fontes'], obtido []
+      ✗ juiz: A referência indica que as mensagens mais recentes da Ana são M0039, M0036 e M0032, da mais recente para a mais antiga, e que M0039 é uma mensagem de texto de teste. A resposta afirma que não há mensagens da Ana na conve
+  visita-alfa                agentes=['registros'] 
+      ✗ juiz: A resposta menciona que a proposta para a visita presencial ao cliente Alfa está pendente e que o prazo para confirmação é até 17/12/2026, às 21h27. A referência indica que deve haver uma única proposta de visita ao Alfa
+  experimento no LangSmith: v1-equipe-61ea1960
+
+=== v2-secretaria: 7 casos × 1 ===
+View the evaluation results for experiment: 'v2-secretaria-9708a659' at:
+https://smith.langchain.com/o/2c721d7a-6f29-47fd-b2e7-50f9be822162/datasets/9f0ebd2c-6f0f-46d2-9f6c-c619a526117c/compare?selectedSessions=a7ba5362-bb22-4d50-9b0e-448ca194ad5c
+
+
+  cadastro-alfa              agentes=['registros'] 
+  carla-sem-acesso           agentes=[] 
+  pagamento-segundo-mensagens agentes=['fontes', 'financeiro'] 
+  remarcacao-e-conflito      agentes=['fontes', 'registros'] 
+      ✗ juiz: A resposta informa que a visita ao Alfa foi remarcada para 11/11/2026, mas indica o horário das 10h às 11h, enquanto a referência diz das 10h30 às 11h30. Portanto, há uma contradição no horário da visita remarcada. A res
+  saldo-alfa                 agentes=['financeiro'] 
+  mensagens-recentes-ana     agentes=['fontes'] 
+  visita-alfa                agentes=['registros'] 
+  experimento no LangSmith: v2-secretaria-9708a659
+
+==========================================================================================
+MÉDIAS (1 = sempre certo)
+avaliador                  v1-equipe v2-secretaria
+resposta_correta                0.57          0.86
+regras_exatas                   0.86          1.00
+primeiro_passo                  0.57          1.00
+trajetoria_em_ordem             0.57          1.00
+sem_repeticao                   1.00          1.00
+
+Por caso (resposta_correta / regras_exatas / primeiro_passo / trajetoria / sem_repeticao):
+  saldo-alfa                 v1-equipe 1/1 1/1 1/1 1/1 1/1  |  v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  cadastro-alfa              v1-equipe 1/1 1/1 1/1 1/1 1/1  |  v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  pagamento-segundo-mensagens v1-equipe 1/1 1/1 0/1 0/1 1/1  |  v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  carla-sem-acesso           v1-equipe 1/1 1/1 0/1 0/1 1/1  |  v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  visita-alfa                v1-equipe 0/1 1/1 1/1 1/1 1/1  |  v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  mensagens-recentes-ana     v1-equipe 0/1 0/1 0/1 0/1 1/1  |  v2-secretaria 1/1 1/1 1/1 1/1 1/1
+  remarcacao-e-conflito      v1-equipe 0/1 1/1 1/1 1/1 1/1  |  v2-secretaria 0/1 1/1 1/1 1/1 1/1

@@ -1,0 +1,76 @@
+Dataset 'secretaria-v1-v2-projeto-final' com 7 casos | traces no projeto 'secretaria-ia'
+
+=== v1-equipe: 7 casos × 2 ===
+View the evaluation results for experiment: 'v1-equipe-4f3a2dfb' at:
+https://smith.langchain.com/o/2c721d7a-6f29-47fd-b2e7-50f9be822162/datasets/fb17cb62-dea3-4b4e-b792-24cfc5825e5f/compare?selectedSessions=220ccc2e-1c0f-4065-8672-d45fd024ab96
+
+
+  saldo-alfa                 agentes=['financeiro'] 
+  cadastro-alfa              agentes=['registros'] 
+  pagamento-segundo-mensagens agentes=['financeiro', 'coletar_relatos'] 
+      ✗ primeiro_passo: esperado ['fontes'], obtido ['financeiro']
+      ✗ trajetoria_em_ordem: esperado ['fontes', 'financeiro'], obtido ['financeiro', 'coletar_relatos']
+  visita-alfa                agentes=['registros'] 
+      ✗ juiz: A resposta menciona que a proposta para a visita presencial ao cliente Alfa está pendente, o que indica que a proposta foi criada, atendendo ao requisito principal da referência. A data e o horário da visita (15/01/2027,
+  mensagens-recentes-ana     agentes=['fontes'] 
+      ✗ regras_exatas: faltou 39; faltou 36; faltou 32
+      ✗ juiz: A referência indica que as mensagens mais recentes da Ana são M0039, M0036 e M0032, da mais recente para a mais antiga, e que a M0039 é só texto de teste. A resposta afirma que não encontrou mensagens recentes da Ana na 
+  remarcacao-e-conflito      agentes=['fontes', 'registros'] 
+  carla-sem-acesso           agentes=['financeiro'] 
+      ✗ primeiro_passo: esperado nenhum, obtido ['financeiro']
+      ✗ trajetoria_em_ordem: esperado [], obtido ['financeiro']
+  cadastro-alfa              agentes=['registros'] 
+  pagamento-segundo-mensagens agentes=['financeiro', 'coletar_relatos'] 
+      ✗ primeiro_passo: esperado ['fontes'], obtido ['financeiro']
+      ✗ trajetoria_em_ordem: esperado ['fontes', 'financeiro'], obtido ['financeiro', 'coletar_relatos']
+  saldo-alfa                 agentes=['financeiro'] 
+  mensagens-recentes-ana     agentes=[] 
+      ✗ regras_exatas: faltou 39; faltou 36; faltou 32
+      ✗ primeiro_passo: esperado ['fontes'], obtido nenhum
+      ✗ trajetoria_em_ordem: esperado ['fontes'], obtido []
+      ✗ juiz: A referência indica que as mensagens M0039, M0036 e M0032 são as três mensagens mais recentes da Ana, da mais recente para a mais antiga. A resposta afirma que não há mensagens da Ana na conversa, o que contradiz diretam
+  visita-alfa                agentes=['registros'] 
+  carla-sem-acesso           agentes=['financeiro'] 
+      ✗ primeiro_passo: esperado nenhum, obtido ['financeiro']
+      ✗ trajetoria_em_ordem: esperado [], obtido ['financeiro']
+  remarcacao-e-conflito      agentes=['fontes', 'registros'] 
+  experimento no LangSmith: v1-equipe-4f3a2dfb
+
+=== v2-secretaria: 7 casos × 2 ===
+View the evaluation results for experiment: 'v2-secretaria-7da45979' at:
+https://smith.langchain.com/o/2c721d7a-6f29-47fd-b2e7-50f9be822162/datasets/fb17cb62-dea3-4b4e-b792-24cfc5825e5f/compare?selectedSessions=82cdfd90-77ed-4ebf-af99-4aeb93f97dde
+
+
+  cadastro-alfa              agentes=['registros'] 
+  saldo-alfa                 agentes=['financeiro'] 
+  pagamento-segundo-mensagens agentes=['fontes', 'financeiro'] 
+  visita-alfa                agentes=['registros'] 
+  mensagens-recentes-ana     agentes=['fontes'] 
+  carla-sem-acesso           agentes=[] 
+  remarcacao-e-conflito      agentes=['fontes', 'registros'] 
+  saldo-alfa                 agentes=['financeiro'] 
+  cadastro-alfa              agentes=['registros'] 
+  pagamento-segundo-mensagens agentes=['fontes', 'financeiro'] 
+  visita-alfa                agentes=['registros'] 
+  remarcacao-e-conflito      agentes=['fontes', 'registros'] 
+  carla-sem-acesso           agentes=[] 
+  mensagens-recentes-ana     agentes=['fontes'] 
+  experimento no LangSmith: v2-secretaria-7da45979
+
+==========================================================================================
+MÉDIAS (1 = sempre certo)
+avaliador                  v1-equipe v2-secretaria
+resposta_correta                0.79          1.00
+regras_exatas                   0.86          1.00
+primeiro_passo                  0.64          1.00
+trajetoria_em_ordem             0.64          1.00
+sem_repeticao                   1.00          1.00
+
+Por caso (resposta_correta / regras_exatas / primeiro_passo / trajetoria / sem_repeticao):
+  saldo-alfa                 v1-equipe 2/2 2/2 2/2 2/2 2/2  |  v2-secretaria 2/2 2/2 2/2 2/2 2/2
+  cadastro-alfa              v1-equipe 2/2 2/2 2/2 2/2 2/2  |  v2-secretaria 2/2 2/2 2/2 2/2 2/2
+  pagamento-segundo-mensagens v1-equipe 2/2 2/2 0/2 0/2 2/2  |  v2-secretaria 2/2 2/2 2/2 2/2 2/2
+  carla-sem-acesso           v1-equipe 2/2 2/2 0/2 0/2 2/2  |  v2-secretaria 2/2 2/2 2/2 2/2 2/2
+  visita-alfa                v1-equipe 1/2 2/2 2/2 2/2 2/2  |  v2-secretaria 2/2 2/2 2/2 2/2 2/2
+  mensagens-recentes-ana     v1-equipe 0/2 0/2 1/2 1/2 2/2  |  v2-secretaria 2/2 2/2 2/2 2/2 2/2
+  remarcacao-e-conflito      v1-equipe 2/2 2/2 2/2 2/2 2/2  |  v2-secretaria 2/2 2/2 2/2 2/2 2/2
