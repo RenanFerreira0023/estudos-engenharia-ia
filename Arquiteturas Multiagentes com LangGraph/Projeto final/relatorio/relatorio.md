@@ -1,6 +1,7 @@
 # Secretária IA multiagente com LangGraph
 
 **Relatório técnico · Projeto de disciplina · Arquiteturas Multiagentes com LangGraph**
+
 Renan Ferreira · dezembro de 2026
 
 > Todos os dados deste trabalho são fictícios: empresa "demo", clientes Alfa, Beta e Gama, e uma conversa de grupo
@@ -261,7 +262,7 @@ o juiz seguiu o gabarito errado. Corrigi o gabarito e rodei de novo. Lição: o 
    medido nas rodadas 1 a 7 de 11/12 e de novo no LangSmith (0/2). **Correção arquitetural:** na v2, o LLM escolhe a
    rota uma vez, na entrada, e a ordem é executada em Python. Resultado: 2/2 na v2, com a mesma trajetória
    `fontes → financeiro`.
-   `[inserir print: trace da v1 no LangSmith, caso pagamento-segundo-mensagens]`
+   Figuras 2, 3 e 4, na seção 6: a v1 caso a caso, o trace da v1 e o da v2 no mesmo caso.
 2. **"Próxima visita" respondida com uma data passada (encontrado na API, 17/12).** Pelo `RemoteRunnable`, a pergunta
    "Qual a próxima visita com o Alfa?" foi respondida com 10/11/2026, uma data da conversa já passada, ignorando a
    visita de 14/01/2027 que a Ana tinha acabado de aprovar. Diagnóstico: com a palavra "visita", o router mandava ao
@@ -455,12 +456,19 @@ Logs em [evidencias/](../evidencias/):
 | `v2_api_langserve_17-12.log` | A API por HTTP, com a aprovação humana |
 | `langgraph_x_crewai_17-12.log` | Fontes em dois frameworks |
 
-Prints a inserir:
-- `[inserir print: dataset secretaria-v1-v2-projeto-final com os dois experimentos lado a lado]`
-- `[inserir print: trace da v1 no caso pagamento-segundo-mensagens, delegando direto ao Financeiro]`
-- `[inserir print: trace da v2 no mesmo caso, com fontes → financeiro → consenso]`
-- `[inserir print: /docs do LangServe]`
-- `[inserir print: tabela fontes_vetores no Supabase, sem coluna de texto]`
+Prints (pasta `relatorio/prints/`):
+
+[print 1: médias dos avaliadores no LangSmith, v1 × v2 (7 casos × 2 repetições)]
+
+[print 2: v1 caso a caso: em "segundo as mensagens" a resposta está certa, mas o primeiro passo e a trajetória estão errados]
+
+[print 3: trace da v1 no caso pagamento-segundo-mensagens: o supervisor delega direto ao Financeiro, sem o Fontes]
+
+[print 4: trace da v2 no mesmo caso: entrada (router) → supervisor → Fontes → Financeiro, todas as notas 1,00]
+
+[print 5: /docs da API LangServe: a rota secretaria/decidir, que retoma o grafo pausado com a decisão humana (a rota secretaria/perguntar tem as mesmas operações)]
+
+[print 6: tabela fontes_vetores no Supabase: só IDs e vetores, sem coluna de texto]
 
 ### Como reproduzir
 
